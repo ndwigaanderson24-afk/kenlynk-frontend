@@ -25229,6 +25229,217 @@ window._filterKanyagaProducts = function() {
 
 
 
+<!-- ═══════════════ CHRISTMAS 2026 THEME (self-contained, removable) ═══════════════ -->
+<style id="xmas-style">
+  :root{ --xmas-red:#d6243a; --xmas-red-deep:#8f1020; --xmas-pine:#0b5d3b; --xmas-snow:#f4f9ff; }
+
+  /* Header: red/gold/green ribbon under the bar */
+  body.xmas header.topbar{ border-bottom:2px solid transparent;
+    border-image:linear-gradient(90deg,var(--xmas-red),var(--gold),var(--green-light),var(--gold),var(--xmas-red)) 1; }
+  body.xmas header.topbar::before{ content:""; position:absolute; inset:0 0 auto 0; height:3px;
+    background:repeating-linear-gradient(135deg,#fff 0 8px,var(--xmas-red) 8px 16px); opacity:.9; pointer-events:none; }
+
+  /* Twinkling light garland hanging off the header */
+  .xmas-lights{ position:absolute; left:0; right:0; bottom:-15px; height:18px; pointer-events:none; z-index:2; overflow:hidden; }
+  .xmas-lights::before{ content:""; position:absolute; left:-2%; right:-2%; top:-9px; height:18px; border-bottom:2px solid #1a2a1a; border-radius:0 0 50% 50% / 0 0 100% 100%; }
+  .xmas-lights i{ position:absolute; top:0; width:8px; height:12px; border-radius:50% 50% 55% 55%; background:var(--c); box-shadow:0 0 8px 2px var(--c); animation:xTwinkle 1.6s ease-in-out infinite; }
+  .xmas-lights i::before{ content:""; position:absolute; left:2px; top:-3px; width:4px; height:4px; background:#333; border-radius:1px; }
+  @keyframes xTwinkle{ 0%,100%{opacity:1; filter:brightness(1.25)} 50%{opacity:.35; filter:brightness(.7)} }
+
+  /* Santa hat on the logo */
+  .logo{ position:relative; }
+  .xmas-hat{ position:absolute; left:-9px; top:-13px; width:34px; height:30px; pointer-events:none; z-index:3; transform:rotate(-18deg); filter:drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+
+  /* Nav + accents */
+  body.xmas nav.pages button.active{ background:linear-gradient(135deg,var(--xmas-red),var(--xmas-red-deep)); box-shadow:0 0 14px rgba(214,36,58,.45); }
+  body.xmas .badge{ background:var(--xmas-red); color:#fff; box-shadow:0 0 0 2px #fff3; }
+  body.xmas .header-cart-btn:hover{ border-color:var(--xmas-red); }
+  body.xmas .logo-text .tag{ color:#ff8a98; }
+  body.xmas .page-head h1::before{ content:"🎄 "; font-size:.8em; }
+  body.xmas .page-head h1::after{ content:""; display:block; height:4px; width:84px; margin-top:8px; border-radius:4px;
+    background:repeating-linear-gradient(135deg,#fff 0 6px,var(--xmas-red) 6px 12px); }
+  body.xmas .pcard{ transition:all .2s ease; }
+  body.xmas .pcard:hover{ border-color:rgba(214,36,58,.6); box-shadow:0 8px 26px rgba(214,36,58,.18), 0 0 0 1px rgba(255,215,0,.25); }
+  body.xmas .pcard::after{ content:"🎁"; position:absolute; right:8px; bottom:8px; font-size:15px; opacity:.85; pointer-events:none; filter:drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+
+  /* Launcher greeting */
+  .xmas-launch{ text-align:center; margin-top:-8px; animation:xFloat 3s ease-in-out infinite; }
+  .xmas-launch b{ display:block; font-family:var(--font-display); font-size:clamp(20px,4.2vw,28px); color:#fff; text-shadow:0 0 14px rgba(214,36,58,.7); }
+  .xmas-launch span{ display:block; margin-top:4px; font-family:var(--font-mono); font-size:12px; letter-spacing:2px; color:var(--gold); text-transform:uppercase; }
+  @keyframes xFloat{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+  body.xmas #launcher{ background:radial-gradient(circle at 50% 28%, rgba(214,36,58,.28), transparent 55%), radial-gradient(circle at 50% 80%, rgba(0,107,63,.35), transparent 60%), var(--bg); }
+
+  /* Shop banner */
+  #xmasBanner{ position:relative; overflow:hidden; margin:0 0 16px; padding:18px 20px; border-radius:16px; color:#fff;
+    background:linear-gradient(120deg,var(--xmas-red-deep),var(--xmas-red) 45%,#0b5d3b 100%);
+    border:1px solid rgba(255,215,0,.45); box-shadow:0 10px 30px rgba(214,36,58,.25); display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  #xmasBanner::before{ content:""; position:absolute; inset:0; background:radial-gradient(circle at 12% 20%, rgba(255,255,255,.18) 0 2px, transparent 3px) 0 0/46px 46px; opacity:.6; pointer-events:none; }
+  #xmasBanner .xb-gift{ font-size:42px; line-height:1; animation:xBounce 2.2s ease-in-out infinite; position:relative; }
+  @keyframes xBounce{ 0%,100%{transform:translateY(0) rotate(-6deg)} 50%{transform:translateY(-7px) rotate(6deg)} }
+  #xmasBanner .xb-text{ flex:1; min-width:200px; position:relative; }
+  #xmasBanner h2{ font-family:var(--font-display); font-size:clamp(19px,3.2vw,26px); font-weight:800; }
+  #xmasBanner p{ font-size:13px; opacity:.92; margin-top:3px; }
+  #xmasBanner .xb-count{ position:relative; text-align:center; background:rgba(0,0,0,.28); border:1px solid rgba(255,215,0,.5); border-radius:12px; padding:8px 14px; }
+  #xmasBanner .xb-count b{ display:block; font-family:var(--font-mono); font-size:24px; color:var(--gold); line-height:1.1; }
+  #xmasBanner .xb-count span{ font-size:10.5px; letter-spacing:1px; text-transform:uppercase; }
+  #xmasBanner .xb-close{ position:absolute; top:6px; right:8px; background:none; border:none; color:#fff; opacity:.7; font-size:18px; cursor:pointer; z-index:2; }
+
+  /* Snow + toggle */
+  #xmasSnow{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:1000; }
+  #xmasToggle{ position:fixed; left:16px; bottom:200px; z-index:1001; width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,255,255,.25);
+    background:rgba(16,22,15,.85); backdrop-filter:blur(6px); font-size:18px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.4); }
+  @media (max-width:640px){ #xmasToggle{ bottom:225px; left:12px; width:34px; height:36px; font-size:16px; } .xmas-lights{ bottom:-13px; } #xmasBanner{ padding:14px; } }
+  body.xmas-off #xmasSnow, body.xmas-off .xmas-lights, body.xmas-off .xmas-hat, body.xmas-off #xmasBanner, body.xmas-off .xmas-launch{ display:none !important; }
+  body.xmas-off .page-head h1::before, body.xmas-off .page-head h1::after, body.xmas-off .pcard::after{ content:none !important; display:none; }
+  @media (prefers-reduced-motion:reduce){ .xmas-lights i, #xmasBanner .xb-gift, .xmas-launch{ animation:none; } }
+</style>
+
+<script id="xmas-script">
+(function(){
+  try{
+    var q = new URLSearchParams(location.search).get('xmas');
+    var now = new Date(), m = now.getMonth(), d = now.getDate();
+    var inSeason = (m === 11) || (m === 0 && d <= 6);       // Dec 1 – Jan 6
+    if (q === '0' || (!inSeason && q !== '1')) return;
+  }catch(e){}
+
+  var body = document.body;
+  body.classList.add('xmas');
+  var off = false;
+  try{ off = localStorage.getItem('xmasOff') === '1'; }catch(e){}
+  if (off) body.classList.add('xmas-off');
+
+  function sw(){ try{ return localStorage.getItem('KC_language') === 'sw'; }catch(e){ return false; } }
+  var T = {
+    en:{ h:'Merry Christmas from KenLynk! 🎅', p:'Gifts, groceries & festive deals from Kenyan sellers — delivered safely with OTP.', days:'days to Christmas', today:'Today', l1:'Merry Christmas', l2:'Happy Holidays from KenLynk' },
+    sw:{ h:'Krismasi Njema kutoka KenLynk! 🎅', p:'Zawadi, mboga na ofa za sikukuu kutoka kwa wauzaji wa Kenya — uwasilishaji salama kwa OTP.', days:'siku hadi Krismasi', today:'Leo', l1:'Krismasi Njema', l2:'Sikukuu Njema kutoka KenLynk' }
+  };
+
+  function daysLeft(){
+    var n = new Date(), x = new Date(n.getFullYear(), 11, 25);
+    if (n > new Date(n.getFullYear(), 11, 25, 23, 59)) return -1;
+    return Math.ceil((x - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000);
+  }
+
+  /* ── Header garland + Santa hat ── */
+  function dress(){
+    var hdr = document.querySelector('header.topbar');
+    if (hdr && !hdr.querySelector('.xmas-lights')){
+      var g = document.createElement('div'); g.className = 'xmas-lights';
+      var cols = ['#ff3b4e','#ffd700','#2bd67b','#4aa8ff','#ff8a2b'];
+      var n = Math.ceil(window.innerWidth / 34);
+      for (var i = 0; i < n; i++){
+        var b = document.createElement('i');
+        var t = i / (n - 1 || 1);
+        b.style.left = (t * 98 + 1) + '%';
+        b.style.top = (Math.sin(t * Math.PI * 6) * 0 + 4 + Math.abs(Math.sin(t * Math.PI * 3)) * 2) + 'px';
+        b.style.setProperty('--c', cols[i % cols.length]);
+        b.style.animationDelay = ((i % 5) * .32) + 's';
+        g.appendChild(b);
+      }
+      hdr.appendChild(g);
+    }
+    var logo = document.querySelector('header.topbar .logo');
+    if (logo && !logo.querySelector('.xmas-hat')){
+      logo.insertAdjacentHTML('beforeend',
+        '<svg class="xmas-hat" viewBox="0 0 64 56" aria-hidden="true">' +
+        '<path d="M6 44C8 22 20 6 44 4c-4 8-2 16 4 22 4 6 8 12 10 18z" fill="#d6243a"/>' +
+        '<path d="M6 44C10 30 18 18 30 12" stroke="#ff6b7d" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>' +
+        '<rect x="2" y="40" width="58" height="13" rx="6.5" fill="#fff"/>' +
+        '<circle cx="46" cy="6" r="6" fill="#fff"/></svg>');
+    }
+  }
+
+  /* ── Launcher greeting ── */
+  function launcher(){
+    var l = document.getElementById('launcher');
+    if (l && !l.querySelector('.xmas-launch')){
+      var t = sw() ? T.sw : T.en;
+      var tag = l.querySelector('.launch-tag');
+      var div = document.createElement('div'); div.className = 'xmas-launch';
+      div.innerHTML = '<b>🎄 ' + t.l1 + ' 🎄</b><span>' + t.l2 + '</span>';
+      if (tag && tag.parentNode && tag.parentNode.parentNode === l) tag.parentNode.insertAdjacentElement('afterend', div);
+      else l.insertBefore(div, l.querySelector('.launch-count') || null);
+    }
+  }
+
+  /* ── Shop banner with countdown ── */
+  function banner(){
+    var shop = document.getElementById('page-shop');
+    if (!shop) return;
+    var ex = document.getElementById('xmasBanner');
+    var t = sw() ? T.sw : T.en, dl = daysLeft();
+    var html = '<button class="xb-close" aria-label="Close" title="Hide">×</button>' +
+      '<div class="xb-gift">🎁</div>' +
+      '<div class="xb-text"><h2>' + t.h + '</h2><p>' + t.p + '</p></div>' +
+      (dl >= 0 ? '<div class="xb-count"><b>' + (dl === 0 ? '🎄' : dl) + '</b><span>' + (dl === 0 ? t.today : t.days) + '</span></div>' : '');
+    if (ex){ ex.innerHTML = html; }
+    else {
+      try{ if (sessionStorage.getItem('xmasBannerHidden') === '1') return; }catch(e){}
+      ex = document.createElement('div'); ex.id = 'xmasBanner'; ex.innerHTML = html;
+      shop.insertBefore(ex, shop.firstChild);
+    }
+    var c = ex.querySelector('.xb-close');
+    if (c) c.onclick = function(){ ex.remove(); try{ sessionStorage.setItem('xmasBannerHidden','1'); }catch(e){} };
+  }
+
+  /* ── Snow ── */
+  var cv = document.createElement('canvas'); cv.id = 'xmasSnow'; body.appendChild(cv);
+  var cx = cv.getContext('2d'), W = 0, H = 0, flakes = [], raf = 0;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){
+    var r = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; cx.setTransform(r,0,0,r,0,0);
+    var n = Math.round(Math.min(90, Math.max(35, W / 14))); if (reduce) n = Math.round(n / 3);
+    while (flakes.length < n) flakes.push(mk(true));
+    flakes.length = n;
+  }
+  function mk(any){ return { x:Math.random()*W, y:any ? Math.random()*H : -10, r:Math.random()*2.6+.8, s:Math.random()*.9+.35, w:Math.random()*Math.PI*2, a:Math.random()*.5+.45 }; }
+  function snowOn(){
+    if (body.classList.contains('xmas-off') || document.hidden) return false;
+    var sp = document.getElementById('page-shopstream');            // keep live video clean
+    if (sp && sp.classList.contains('active')) return false;
+    return true;
+  }
+  function tick(){
+    raf = requestAnimationFrame(tick);
+    cx.clearRect(0,0,W,H);
+    if (!snowOn()) return;
+    cx.fillStyle = '#fff';
+    for (var i = 0; i < flakes.length; i++){
+      var f = flakes[i];
+      f.w += .012; f.y += f.s * (reduce ? .4 : 1) * (1 + f.r * .18); f.x += Math.sin(f.w) * .45;
+      if (f.y > H + 8){ flakes[i] = mk(false); continue; }
+      if (f.x > W + 8) f.x = -8; else if (f.x < -8) f.x = W + 8;
+      cx.globalAlpha = f.a; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.2832); cx.fill();
+    }
+    cx.globalAlpha = 1;
+  }
+  size(); tick();
+  var rt; addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){
+    size(); var g = document.querySelector('.xmas-lights'); if (g) g.remove(); dress(); }, 200); });
+
+  /* ── Toggle ── */
+  var tg = document.createElement('button'); tg.id = 'xmasToggle'; tg.title = 'Toggle Christmas mode'; tg.setAttribute('aria-label','Toggle Christmas mode');
+  function paint(){ tg.textContent = body.classList.contains('xmas-off') ? '🎄' : '❄️'; }
+  tg.onclick = function(){
+    var o = body.classList.toggle('xmas-off');
+    try{ localStorage.setItem('xmasOff', o ? '1' : '0'); }catch(e){}
+    paint();
+  };
+  paint(); body.appendChild(tg);
+
+  /* ── Init + keep in sync with language switch ── */
+  dress(); launcher(); banner();
+  ['langEn','langSw'].forEach(function(id){
+    var b = document.getElementById(id);
+    if (b) b.addEventListener('click', function(){ setTimeout(banner, 60); });
+  });
+  // header may re-render; re-dress if lost
+  new MutationObserver(function(){ dress(); }).observe(document.querySelector('header.topbar') || body, { childList:true });
+})();
+</script>
+<!-- ═══════════════ END CHRISTMAS THEME ═══════════════ -->
 </body>
 
 </html>
