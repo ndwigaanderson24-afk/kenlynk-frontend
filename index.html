@@ -25592,6 +25592,227 @@ window._filterKanyagaProducts = function() {
 })();
 </script>
 <!-- ═══════════════ END INSTALL-TO-HOME-SCREEN ═══════════════ -->
+<!-- ═══════════════ KENLYNK QR SCANNER (self-contained, removable) ═══════════════ -->
+<style id="kl-scan-style">
+  #klScan{ position:fixed; inset:0; z-index:3500; background:#000; display:none; flex-direction:column; color:#fff; font-family:var(--font-body,'Inter',sans-serif); }
+  #klScan.open{ display:flex; }
+  #klScan video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000; }
+  #klScan .ks-top{ position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; padding:14px 16px; background:linear-gradient(#000a,#0000); }
+  #klScan .ks-top b{ font-size:17px; }
+  #klScan .ks-x{ background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.3); color:#fff; width:44px; height:44px; border-radius:50%; font-size:22px; cursor:pointer; }
+  #klScan .ks-mid{ position:relative; z-index:2; flex:1; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  #klScan .ks-frame{ position:relative; width:min(72vw,300px); aspect-ratio:1; border-radius:22px; border:3px solid #FFD700; box-shadow:0 0 0 100vmax rgba(0,0,0,.58); }
+  #klScan .ks-frame::after{ content:""; position:absolute; left:8%; right:8%; height:3px; top:8%; background:linear-gradient(90deg,transparent,#FFD700,transparent); animation:ksLine 2.2s ease-in-out infinite; }
+  @keyframes ksLine{ 0%,100%{ top:8%; } 50%{ top:90%; } }
+  #klScan .ks-bot{ position:relative; z-index:2; padding:16px 18px 26px; text-align:center; background:linear-gradient(#0000,#000c); }
+  #klScan .ks-msg{ font-size:15px; line-height:1.4; min-height:42px; margin-bottom:12px; }
+  #klScan .ks-msg.err{ color:#ffb4b4; }
+  #klScan .ks-btn{ background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:12px; padding:0 16px; min-height:46px; font-size:14px; font-weight:600; cursor:pointer; margin:0 4px; }
+  #klScan .ks-btn.gold{ background:#FFD700; color:#111; border-color:#FFD700; }
+  #klScan .ks-ext{ display:none; margin-bottom:12px; font-size:14px; }
+  #klScan .ks-ext code{ color:#FFD700; word-break:break-all; }
+  #klScanBtn{ background:none; border:none; cursor:pointer; font-size:18px; color:var(--gray); padding:4px 2px; min-width:32px; min-height:32px; }
+  @media (prefers-reduced-motion:reduce){ #klScan .ks-frame::after{ animation:none; top:50%; } }
+</style>
+
+<div id="klScan" role="dialog" aria-modal="true" aria-label="Scan QR code">
+  <video id="klScanVideo" playsinline muted></video>
+  <div class="ks-top"><b id="ksTitle">Scan QR code</b><button class="ks-x" id="ksClose" aria-label="Close">×</button></div>
+  <div class="ks-mid"><div class="ks-frame"></div></div>
+  <div class="ks-bot">
+    <div class="ks-msg" id="ksMsg"></div>
+    <div class="ks-ext" id="ksExt"></div>
+    <button class="ks-btn" id="ksPhoto">📁 <span id="ksPhotoTxt">From photo</span></button>
+    <input type="file" id="ksFile" accept="image/*" hidden>
+  </div>
+</div>
+
+<script id="kl-scan-script">
+(function(){
+  var JSQR = 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js';
+  var root = document.getElementById('klScan'), video = document.getElementById('klScanVideo');
+  var msg = document.getElementById('ksMsg'), ext = document.getElementById('ksExt');
+  var stream = null, active = false, raf = 0, last = 0, busy = false, detector = null, jsqrReady = null;
+
+  function lang(){ try{ return localStorage.getItem('KC_language') === 'sw' ? 'sw' : 'en'; }catch(e){ return 'en'; } }
+  var S = {
+    en:{ title:'Scan QR code', point:'Point your camera at a KenLynk QR code on a product, flyer or package.', photo:'From photo', opening:'Opening…',
+         denied:'Camera is blocked. Allow camera access for this site in your browser settings, then try again, or use "From photo".',
+         nocam:'No camera found on this device. Use "From photo" instead.', insecure:'The camera only works on a secure (https) page.', unsup:'This browser cannot open the camera. Use "From photo" instead.',
+         notk:'That QR code is not a KenLynk code. Try another one.', nofind:'No QR code found in that photo.', notfound:'Product not found. It may have been removed.',
+         other:'This QR code opens another website:', openAnyway:'Open anyway', again:'Scan again', loading:'Loading product…' },
+    sw:{ title:'Skani msimbo wa QR', point:'Elekeza kamera kwenye msimbo wa QR wa KenLynk kwenye bidhaa, kipeperushi au kifurushi.', photo:'Kutoka picha', opening:'Inafungua…',
+         denied:'Kamera imezuiwa. Ruhusu kamera kwa tovuti hii kwenye mipangilio ya kivinjari, kisha jaribu tena, au tumia "Kutoka picha".',
+         nocam:'Hakuna kamera kwenye kifaa hiki. Tumia "Kutoka picha".', insecure:'Kamera inafanya kazi kwenye ukurasa salama (https) tu.', unsup:'Kivinjari hiki hakiwezi kufungua kamera. Tumia "Kutoka picha".',
+         notk:'Msimbo huo si wa KenLynk. Jaribu mwingine.', nofind:'Hakuna msimbo wa QR kwenye picha hiyo.', notfound:'Bidhaa haijapatikana. Huenda imeondolewa.',
+         other:'Msimbo huu unafungua tovuti nyingine:', openAnyway:'Fungua hata hivyo', again:'Skani tena', loading:'Inapakia bidhaa…' }
+  };
+  function t(){ return S[lang()]; }
+  function say(text, err){ msg.textContent = text; msg.className = 'ks-msg' + (err ? ' err' : ''); }
+  function labels(){ document.getElementById('ksTitle').textContent = t().title; document.getElementById('ksPhotoTxt').textContent = t().photo; }
+
+  /* ── decoding ── */
+  function loadJsQR(){
+    if (window.jsQR) return Promise.resolve();
+    if (jsqrReady) return jsqrReady;
+    jsqrReady = new Promise(function(ok, no){
+      var s = document.createElement('script'); s.src = JSQR; s.onload = ok; s.onerror = function(){ jsqrReady = null; no(new Error('jsQR failed')); };
+      document.head.appendChild(s);
+    });
+    return jsqrReady;
+  }
+  function makeDetector(){
+    if (detector !== null) return detector;
+    try{ detector = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats:['qr_code'] }) : false; }catch(e){ detector = false; }
+    return detector;
+  }
+  var cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently:true });
+  function viaJsQR(source, w, h, maxW){
+    var sc = Math.min(1, maxW / w); cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+    cx.drawImage(source, 0, 0, cv.width, cv.height);
+    var img = cx.getImageData(0, 0, cv.width, cv.height);
+    var r = window.jsQR(img.data, img.width, img.height, { inversionAttempts:'attemptBoth' });
+    return r ? r.data : null;
+  }
+  function decode(source, w, h, maxW){
+    var d = makeDetector();
+    var p = d ? d.detect(source).then(function(c){ return c && c[0] ? c[0].rawValue : null; }).catch(function(){ return null; }) : Promise.resolve(null);
+    return p.then(function(v){
+      if (v) return v;
+      return loadJsQR().then(function(){ return viaJsQR(source, w, h, maxW); }).catch(function(){ return null; });
+    });
+  }
+
+  /* ── camera ── */
+  function stop(){
+    active = false; cancelAnimationFrame(raf);
+    if (stream){ stream.getTracks().forEach(function(tr){ tr.stop(); }); stream = null; }
+    video.srcObject = null;
+  }
+  function close(){ stop(); root.classList.remove('open'); document.body.style.overflow = ''; }
+  function loop(ts){
+    if (!active) return;
+    raf = requestAnimationFrame(loop);
+    if (busy || ts - last < 160 || video.readyState < 2 || !video.videoWidth) return;
+    last = ts; busy = true;
+    decode(video, video.videoWidth, video.videoHeight, 640).then(function(v){
+      busy = false; if (active && v) handle(v);
+    }, function(){ busy = false; });
+  }
+  function start(){
+    ext.style.display = 'none'; labels(); say(t().point);
+    if (!window.isSecureContext && location.hostname !== 'localhost'){ say(t().insecure, true); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ say(t().unsup, true); return; }
+    navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1280 } }, audio:false }).then(function(s){
+      if (!root.classList.contains('open')){ s.getTracks().forEach(function(tr){ tr.stop(); }); return; }
+      stream = s; video.srcObject = s; return video.play().then(function(){ active = true; raf = requestAnimationFrame(loop); loadJsQR().catch(function(){}); });
+    }).catch(function(e){
+      var n = e && e.name;
+      say(n === 'NotAllowedError' || n === 'SecurityError' ? t().denied : (n === 'NotFoundError' || n === 'OverconstrainedError' ? t().nocam : t().unsup), true);
+    });
+  }
+  function open(){
+    root.classList.add('open'); document.body.style.overflow = 'hidden'; start();
+  }
+
+  /* ── what a scanned code means ── */
+  function parse(text){
+    var s = String(text).trim();
+    if (/^[\w-]+(\.[\w-]+)+(\/|\?|$)/.test(s) && !/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s;   // "kenlynk.com/?product=7" with no https://
+    try{ return new URL(s); }catch(e){ return null; }                                                 // must be a full link: plain text is not a KenLynk code
+  }
+  function ours(u){
+    var h = u.hostname.toLowerCase();
+    return u.origin === location.origin || h === 'kenlynk.com' || h === 'www.kenlynk.com';
+  }
+  function handle(text){
+    var u = parse(text);
+    if (!u || !/^https?:$/.test(u.protocol)){ say(t().notk, true); pauseThenResume(); return; }
+    if (!ours(u)){
+      stop(); say('', false);
+      ext.innerHTML = t().other + '<br><code></code><br><br>' +
+        '<button class="ks-btn gold" id="ksGo">' + t().openAnyway + '</button><button class="ks-btn" id="ksAgain">' + t().again + '</button>';
+      ext.querySelector('code').textContent = u.hostname;
+      ext.style.display = 'block';
+      document.getElementById('ksGo').onclick = function(){ window.location.href = u.href; };
+      document.getElementById('ksAgain').onclick = function(){ start(); };
+      return;
+    }
+    if (navigator.vibrate) try{ navigator.vibrate(40); }catch(e){}
+    var pid = u.searchParams.get('product');
+    if (pid){ stop(); say(t().loading); goProduct(pid, function(ok){ if (ok) close(); else { say(t().notfound, true); pauseThenResume(); } }); return; }
+    close(); window.location.href = u.href;                  // video / live / any other page on our site
+  }
+  var pausing = false;
+  function pauseThenResume(){
+    if (pausing) return; pausing = true; var was = active; active = false;
+    setTimeout(function(){ pausing = false; if (root.classList.contains('open') && stream){ active = true; raf = requestAnimationFrame(loop); say(t().point); } }, 2200);
+  }
+
+  /* ── open a product by id (waits for the catalogue to load) ── */
+  function findProduct(id){
+    var list = window.PRODUCTS || [];
+    for (var i = 0; i < list.length; i++){ if (String(list[i].id) === String(id)) return list[i]; }
+    return null;
+  }
+  function goProduct(id, done){
+    var tries = 0;
+    (function wait(){
+      var p = findProduct(id);
+      if (p && typeof window.showProductDetail === 'function'){ window.showProductDetail(p.id); done && done(true); return; }
+      if (p && typeof showProductDetail === 'function'){ showProductDetail(p.id); done && done(true); return; }
+      var loaded = (window.PRODUCTS || []).length > 0;
+      if (++tries > (loaded ? 20 : 50)){ done && done(false); return; }   // 10 s if the catalogue is loaded, up to 25 s to cover a cold server start
+      setTimeout(wait, 500);
+    })();
+  }
+  window.openKenLynkScanner = open;
+  window.openKenLynkProduct = function(id){ goProduct(id); };
+
+  /* ── scan from a photo ── */
+  var file = document.getElementById('ksFile');
+  document.getElementById('ksPhoto').onclick = function(){ file.click(); };
+  file.onchange = function(){
+    var f = file.files && file.files[0]; file.value = ''; if (!f) return;
+    say(t().opening);
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function(){
+      decode(img, img.naturalWidth, img.naturalHeight, 1400).then(function(v){
+        URL.revokeObjectURL(url);
+        if (v) handle(v); else say(t().nofind, true);
+      });
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); say(t().nofind, true); };
+    img.src = url;
+  };
+
+  document.getElementById('ksClose').onclick = close;
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && root.classList.contains('open')) close(); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && root.classList.contains('open')) close(); });
+
+  /* ── the Scan button, next to the search box microphone ── */
+  function addButton(){
+    if (document.getElementById('klScanBtn')) return true;
+    var mic = document.getElementById('searchVoiceBtn'); if (!mic) return false;
+    var b = document.createElement('button'); b.id = 'klScanBtn'; b.type = 'button'; b.textContent = '📷';
+    b.title = 'Scan QR code'; b.setAttribute('aria-label', 'Scan QR code'); b.onclick = open;
+    mic.parentNode.insertBefore(b, mic);
+    return true;
+  }
+  if (!addButton()) document.addEventListener('DOMContentLoaded', addButton);
+
+  /* ── links like  kenlynk.com/?product=123  open that product ── */
+  try{
+    var pid = new URLSearchParams(location.search).get('product');
+    if (pid){
+      goProduct(pid, function(ok){
+        try{ var u = new URL(location.href); u.searchParams.delete('product'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }catch(e){}
+      });
+    }
+  }catch(e){}
+})();
+</script>
+<!-- ═══════════════ END QR SCANNER ═══════════════ -->
 </body>
 
 </html>
