@@ -10,6 +10,14 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0a0f0a">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="KenLynk">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
   <title>KenLynk Marketplace — Where Quality Meets Community</title>
 
   <meta name="author" content="Anderson Mugai">
@@ -25440,6 +25448,150 @@ window._filterKanyagaProducts = function() {
 })();
 </script>
 <!-- ═══════════════ END CHRISTMAS THEME ═══════════════ -->
+<!-- ═══════════════ KENLYNK INSTALL-TO-HOME-SCREEN (self-contained, removable) ═══════════════ -->
+<style id="kl-install-style">
+  #klInstall{ position:fixed; left:50%; bottom:20px; transform:translate(-50%,140%); width:min(92vw,440px); z-index:1002;
+    background:linear-gradient(145deg,#12201a,#0d1511); border:1px solid rgba(255,215,0,.45); border-radius:18px; padding:14px 14px 14px 14px;
+    box-shadow:0 16px 40px rgba(0,0,0,.55); color:#fff; font-family:var(--font-body,'Inter',sans-serif);
+    transition:transform .45s cubic-bezier(.2,.9,.3,1); }
+  #klInstall.show{ transform:translate(-50%,0); }
+  #klInstall .ki-row{ display:flex; align-items:center; gap:12px; }
+  #klInstall .ki-icon{ width:52px; height:52px; border-radius:12px; background:#fff; padding:5px; flex-shrink:0; object-fit:contain; }
+  #klInstall .ki-t{ flex:1; min-width:0; }
+  #klInstall .ki-t b{ display:block; font-size:15px; }
+  #klInstall .ki-t span{ display:block; font-size:12.5px; color:#cbd9cf; margin-top:2px; line-height:1.35; }
+  #klInstall .ki-btn{ background:#FFD700; color:#111; border:none; border-radius:10px; padding:11px 16px; font-weight:700; font-size:14px; cursor:pointer; white-space:nowrap; min-height:44px; }
+  #klInstall .ki-x{ position:absolute; top:2px; right:6px; background:none; border:none; color:#9ca3af; font-size:20px; cursor:pointer; width:36px; height:36px; }
+  #klInstall .ki-steps{ margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,.12); font-size:13.5px; line-height:1.6; color:#e5efe8; }
+  #klInstall .ki-steps ol{ margin:0; padding-left:20px; }
+  #klInstall .ki-steps .k{ display:inline-block; background:rgba(255,255,255,.12); border-radius:6px; padding:0 7px; font-weight:700; }
+  #klInstallPill{ display:none; position:fixed; top:11px; right:4vw; z-index:95; background:#FFD700; color:#111; border:none; border-radius:999px; padding:0 14px; height:38px; font-weight:700; font-size:13px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.4); }
+  @media (max-width:640px){ #klInstall{ bottom:78px; } body.kl-can-install #klInstallPill{ display:block; } }
+  @media (prefers-reduced-motion:reduce){ #klInstall{ transition:none; } }
+</style>
+
+<script id="kl-install-script">
+(function(){
+  var ua = navigator.userAgent || '';
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  if (standalone) return;                                   // already installed: show nothing
+
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var inApp = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|Twitter|TikTok|musical_ly|Snapchat/i.test(ua) ||
+              (/Android/.test(ua) && /; wv\)/.test(ua));
+  var deferred = null, bannerEl = null, pill = null;
+
+  function lang(){ try{ return localStorage.getItem('KC_language') === 'sw' ? 'sw' : 'en'; }catch(e){ return 'en'; } }
+  var S = {
+    en:{ title:'Install KenLynk', sub:'Add it to your home screen and open the shop in one tap, no typing.', btn:'Install', how:'Show me how', pill:'Install',
+         iosT:'Add KenLynk to your Home Screen', ios:['Tap the <span class="k">Share</span> button at the bottom of Safari','Scroll down and tap <span class="k">Add to Home Screen</span>','Tap <span class="k">Add</span>. Done!'],
+         inT:'Open in your browser first', inapp:['Tap the <span class="k">⋮</span> or <span class="k">•••</span> menu at the top','Choose <span class="k">Open in Chrome</span> (or <span class="k">Open in Browser</span>)','Then tap <b>Install KenLynk</b>'],
+         andT:'Add KenLynk to your Home Screen', and:['Tap the <span class="k">⋮</span> menu in your browser','Tap <span class="k">Install app</span> or <span class="k">Add to Home screen</span>'] },
+    sw:{ title:'Sakinisha KenLynk', sub:'Iweke kwenye skrini ya nyumbani, ufungue duka kwa mguso mmoja bila kuandika.', btn:'Sakinisha', how:'Nionyeshe jinsi', pill:'Sakinisha',
+         iosT:'Weka KenLynk kwenye Skrini ya Nyumbani', ios:['Gusa kitufe cha <span class="k">Share</span> chini ya Safari','Telezesha chini kisha gusa <span class="k">Add to Home Screen</span>','Gusa <span class="k">Add</span>. Imekamilika!'],
+         inT:'Fungua kwenye kivinjari kwanza', inapp:['Gusa menyu ya <span class="k">⋮</span> au <span class="k">•••</span> juu','Chagua <span class="k">Open in Chrome</span> (au <span class="k">Open in Browser</span>)','Kisha gusa <b>Sakinisha KenLynk</b>'],
+         andT:'Weka KenLynk kwenye Skrini ya Nyumbani', and:['Gusa menyu ya <span class="k">⋮</span> kwenye kivinjari','Gusa <span class="k">Install app</span> au <span class="k">Add to Home screen</span>'] }
+  };
+
+  function dismissedRecently(){
+    try{ var t = +localStorage.getItem('klInstallDismissed') || 0; return Date.now() - t < 7*864e5; }catch(e){ return false; }
+  }
+  function remember(){ try{ localStorage.setItem('klInstallDismissed', String(Date.now())); }catch(e){} }
+
+  function canShowSomething(){ return !!deferred || isIOS || inApp || /Android/.test(ua); }
+
+  function steps(t){
+    var list = inApp ? t.inapp : (isIOS ? t.ios : t.and);
+    return '<ol>' + list.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>';
+  }
+  function stepsTitle(t){ return inApp ? t.inT : (isIOS ? t.iosT : t.andT); }
+
+  function build(){
+    var t = S[lang()];
+    if (!bannerEl){
+      bannerEl = document.createElement('div'); bannerEl.id = 'klInstall'; bannerEl.setAttribute('role','dialog'); bannerEl.setAttribute('aria-label', t.title);
+      document.body.appendChild(bannerEl);
+    }
+    var logo = document.querySelector('.app-logo-img');
+    var src = logo ? logo.getAttribute('src') : 'icons/icon-192.png';
+    var useInstallBtn = !!deferred && !inApp;
+    bannerEl.innerHTML =
+      '<button class="ki-x" aria-label="Close">×</button>' +
+      '<div class="ki-row"><img class="ki-icon" alt="" src="' + src + '">' +
+      '<div class="ki-t"><b>' + t.title + '</b><span>' + t.sub + '</span></div>' +
+      '<button class="ki-btn" id="klInstallGo">' + (useInstallBtn ? t.btn : t.how) + '</button></div>' +
+      '<div class="ki-steps" id="klInstallSteps" hidden><b>' + stepsTitle(t) + '</b>' + steps(t) + '</div>';
+    bannerEl.querySelector('.ki-x').onclick = function(){ hide(); remember(); };
+    bannerEl.querySelector('#klInstallGo').onclick = go;
+  }
+
+  function blocked(){
+    var ids = ['dailyThemePosterOverlay','howKenLynkWorksOverlay'];
+    for (var i = 0; i < ids.length; i++){ var o = document.getElementById(ids[i]); if (o && getComputedStyle(o).display !== 'none') return true; }
+    return false;
+  }
+  function showSteps(){
+    if (blocked()){ setTimeout(showSteps, 1500); return; }
+    build();
+    var el = document.getElementById('klInstallSteps'); if (el) el.hidden = false;
+    var b = document.getElementById('klInstallGo'); if (b) b.style.display = 'none';
+    requestAnimationFrame(function(){ bannerEl.classList.add('show'); });
+  }
+  function go(){
+    if (deferred && !inApp){
+      var d = deferred; deferred = null;
+      d.prompt();
+      d.userChoice.then(function(c){ if (c && c.outcome === 'accepted'){ hide(); document.body.classList.remove('kl-can-install'); } else { remember(); hide(); } }).catch(function(){});
+    } else { showSteps(); }
+  }
+  function show(){
+    if (blocked()){ setTimeout(show, 1500); return; }      // wait until the daily poster popup is closed
+    build(); requestAnimationFrame(function(){ bannerEl.classList.add('show'); });
+  }
+  function hide(){ if (bannerEl) bannerEl.classList.remove('show'); }
+
+  function addPill(){
+    if (pill) return;
+    pill = document.createElement('button'); pill.id = 'klInstallPill'; pill.textContent = '📲 ' + S[lang()].pill;
+    pill.onclick = function(){ if (deferred && !inApp) go(); else showSteps(); };
+    document.body.appendChild(pill);
+    document.body.classList.add('kl-can-install');
+  }
+
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferred = e; addPill();
+    if (!dismissedRecently()) setTimeout(show, 6000);
+  });
+  window.addEventListener('appinstalled', function(){
+    deferred = null; hide(); document.body.classList.remove('kl-can-install');
+    try{ localStorage.setItem('klInstallDismissed', String(Date.now() + 365*864e5)); }catch(e){}
+  });
+
+  // Browsers with no install event (iPhone Safari, in-app browsers like WhatsApp/Facebook, others): show guided steps.
+  window.addEventListener('load', function(){
+    setTimeout(function(){
+      if (deferred) return;
+      if (!(isIOS || inApp || /Android/.test(ua))) return;  // desktop: wait for the real install event only
+      addPill();
+      if (!dismissedRecently()) show();
+    }, 7000);
+  });
+
+  // Service worker (needs https or localhost)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+
+  ['langEn','langSw'].forEach(function(id){
+    var b = document.getElementById(id);
+    if (b) b.addEventListener('click', function(){ setTimeout(function(){
+      if (pill) pill.textContent = '📲 ' + S[lang()].pill;
+      if (bannerEl && bannerEl.classList.contains('show')) build(), bannerEl.classList.add('show');
+    }, 60); });
+  });
+})();
+</script>
+<!-- ═══════════════ END INSTALL-TO-HOME-SCREEN ═══════════════ -->
 </body>
 
 </html>
