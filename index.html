@@ -8302,6 +8302,7 @@ if(page === "admin") {
   let _filterDiscount = false;
   let _filterInStock  = false;
   let _filterBudgetMax = null; // set by the "Shop by Budget" entry point - a plain KES ceiling, independent of the preset filterPrice dropdown
+  let _budgetSwitchedView = false; // true when the budget filter itself moved the shop from the home view to the full list
   let _collectionMode = null; // 'hotdeals' | 'new' | 'under500' | 'toprated' | 'local' | null
 
   window._filterCollection = function(mode) {
@@ -8324,6 +8325,15 @@ if(page === "admin") {
     const num = Number(amount);
     if (!num || num <= 0) { showToast('⚠️ Enter a valid amount first.', 'error'); return; }
     _filterBudgetMax = num;
+    // On the default shop view the product list is hidden and the homepage rows
+    // are never filtered, so a budget did nothing visible. Switch to the full
+    // product list (same as "All Products") so the budget really applies.
+    if (activeCategory === 'all' && !searchTerm) {
+      activeCategory = 'allproducts';
+      _budgetSwitchedView = true;
+      _catSetActive(null, null, null);
+      _renderCategoryBrowser();
+    }
     const input = document.getElementById('budgetInput');
     if (input) input.value = num;
     const chip = document.getElementById('activeBudgetChip');
@@ -8344,6 +8354,10 @@ if(page === "admin") {
 
   window._clearBudgetFilter = function() {
     _filterBudgetMax = null;
+    if (_budgetSwitchedView && activeCategory === 'allproducts') {   // go back to the normal shop view
+      activeCategory = 'all'; _catSetActive(null, null, null); _renderCategoryBrowser();
+    }
+    _budgetSwitchedView = false;
     const input = document.getElementById('budgetInput'); if (input) input.value = '';
     const chip = document.getElementById('activeBudgetChip'); if (chip) chip.style.display = 'none';
     renderProducts();
