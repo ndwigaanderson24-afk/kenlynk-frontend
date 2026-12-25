@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>KenLynk backup</title>
+<style>
+  :root{--bg:#10131a;--card:#1a1f2b;--ink:#f2f4f8;--mute:#9aa3b5;--gold:#f5c542;--ok:#4cd08a;--bad:#ff6b6b}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px}
+  .card{width:100%;max-width:440px;background:var(--card);border-radius:16px;padding:24px;border:1px solid #2a3142}
+  h1{margin:0 0 6px;font-size:1.3rem}
+  p{margin:8px 0;color:var(--mute)}
+  button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:var(--gold);color:#1a1405;font-weight:700;font-size:1rem;cursor:pointer}
+  button:disabled{opacity:.6;cursor:wait}
+  #msg{margin-top:14px;min-height:1.5em;color:var(--mute)}
+  #msg.ok{color:var(--ok)} #msg.bad{color:var(--bad)}
+  a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>KenLynk database backup</h1>
+  <p>Downloads a full copy of the shop database to this device. Admin only.</p>
+  <p>Keep the file private. It contains customer details.</p>
+  <button id="go">Download backup</button>
+  <div id="msg"></div>
+  <p><a href="/">Back to the shop</a></p>
+</div>
+<script>
+(function(){
+  var API = 'https://embu-marketplace-backend.onrender.com';
+  var btn = document.getElementById('go'), msg = document.getElementById('msg');
+  function say(t, c){ msg.textContent = t; msg.className = c || ''; }
+  function token(){ try { return localStorage.getItem('adminToken'); } catch(e){ return null; } }
+  btn.addEventListener('click', async function(){
+    var t = token();
+    if (!t) { say('You are not logged in as admin on this browser. Log in on the shop first, then come back to this page.', 'bad'); return; }
+    btn.disabled = true; say('Preparing your backup. This can take a minute or two. Please keep this page open...');
+    try {
+      var r = await fetch(API + '/api/admin-backup', { headers: { Authorization: 'Bearer ' + t } });
+      if (r.status === 401 || r.status === 403) throw new Error('Your admin login has expired. Log in again on the shop, then retry.');
+      if (!r.ok) throw new Error('The server said: ' + r.status);
+      var blob = await r.blob();
+      // A good backup ends with a marker line. Check the last bytes before saving.
+      var tail = await blob.slice(Math.max(0, blob.size - 300)).text();
+      var good = tail.indexOf('-- END OF BACKUP') !== -1;
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'kenlynk-backup-' + new Date().toISOString().slice(0,10) + '.sql';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
+      if (good) say('Done. Saved (' + (blob.size/1048576).toFixed(1) + ' MB). The file is complete.', 'ok');
+      else say('The file was saved but looks INCOMPLETE. Do not rely on it. Try again.', 'bad');
+    } catch (e) {
+      say(e.message || 'Backup failed. Try again.', 'bad');
+    } finally { btn.disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>
