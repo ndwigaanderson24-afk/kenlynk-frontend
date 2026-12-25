@@ -25827,6 +25827,319 @@ window._filterKanyagaProducts = function() {
 })();
 </script>
 <!-- ═══════════════ END QR SCANNER ═══════════════ -->
+<!-- ═══════════════ KENLYNK STATUS (24-hour offers) - self-contained, removable ═══════════════ -->
+<style id="kl-status-style">
+  #klStatusRow{ margin:0 0 14px; }
+  #klStatusRow .kst-title{ display:flex; align-items:center; justify-content:space-between; font-weight:800; font-size:14.5px; color:var(--white); margin:0 2px 8px; }
+  #klStatusRow .kst-title small{ font-weight:500; font-size:11.5px; color:var(--gray); }
+  #klStatusRow .kst-scroll{ display:flex; align-items:flex-start; gap:14px; overflow-x:auto; padding:4px 2px 8px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  #klStatusRow .kst-scroll::-webkit-scrollbar{ display:none; }
+  .kst-item{ flex:0 0 auto; width:74px; background:none; border:none; padding:0; cursor:pointer; text-align:center; color:var(--white); font-family:inherit; }
+  .kst-ring{ width:68px; height:68px; margin:0 auto; border-radius:50%; padding:3px; background:conic-gradient(#FFD700,#e63946,#ff8a2b,#FFD700); }
+  .kst-item.seen .kst-ring{ background:#4b5563; }
+  .kst-item.add .kst-ring{ background:none; border:2px dashed var(--gold); padding:0; display:flex; align-items:center; justify-content:center; font-size:30px; color:var(--gold); }
+  .kst-thumb{ width:100%; height:100%; border-radius:50%; border:3px solid var(--bg,#0a0f0a); background:#1f2937 center/cover no-repeat; overflow:hidden; position:relative; }
+  .kst-thumb img, .kst-thumb video{ width:100%; height:100%; object-fit:cover; display:block; }
+  .kst-play{ position:absolute; right:2px; bottom:2px; width:18px; height:18px; border-radius:50%; background:rgba(0,0,0,.7); color:#fff; font-size:9px; display:flex; align-items:center; justify-content:center; }
+  .kst-label{ margin-top:5px; font-size:11.5px; line-height:1.25; color:var(--gray); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word; }
+  .kst-item:not(.seen):not(.add) .kst-label{ color:var(--white); font-weight:600; }
+
+  #klStatusViewer{ position:fixed; inset:0; z-index:3600; background:#000; display:none; color:#fff; touch-action:pan-y; user-select:none; -webkit-user-select:none; font-family:var(--font-body,'Inter',sans-serif); }
+  #klStatusViewer.open{ display:block; }
+  #klStatusViewer .kv-stage{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  #klStatusViewer .kv-stage img, #klStatusViewer .kv-stage video{ max-width:100%; max-height:100%; width:100%; height:100%; object-fit:contain; }
+  #klStatusViewer .kv-shade-t{ position:absolute; left:0; right:0; top:0; height:130px; background:linear-gradient(#000b,#0000); pointer-events:none; }
+  #klStatusViewer .kv-shade-b{ position:absolute; left:0; right:0; bottom:0; height:220px; background:linear-gradient(#0000,#000d); pointer-events:none; }
+  #klStatusViewer .kv-bars{ position:absolute; top:10px; left:10px; right:10px; display:flex; gap:4px; z-index:3; }
+  #klStatusViewer .kv-bar{ flex:1; height:3px; border-radius:3px; background:rgba(255,255,255,.35); overflow:hidden; }
+  #klStatusViewer .kv-bar i{ display:block; height:100%; width:0; background:#fff; }
+  #klStatusViewer .kv-head{ position:absolute; top:22px; left:12px; right:8px; display:flex; align-items:center; gap:10px; z-index:3; }
+  #klStatusViewer .kv-av{ width:38px; height:38px; border-radius:50%; background:#fff; padding:3px; object-fit:contain; flex-shrink:0; }
+  #klStatusViewer .kv-who{ flex:1; min-width:0; font-weight:700; font-size:14.5px; }
+  #klStatusViewer .kv-who span{ font-weight:500; opacity:.75; margin-left:8px; font-size:12.5px; }
+  #klStatusViewer .kv-icon{ background:rgba(0,0,0,.35); border:none; color:#fff; width:42px; height:42px; border-radius:50%; font-size:19px; cursor:pointer; }
+  #klStatusViewer .kv-tap{ position:absolute; top:80px; bottom:170px; z-index:2; }
+  #klStatusViewer .kv-tap.l{ left:0; width:32%; }
+  #klStatusViewer .kv-tap.r{ right:0; width:68%; }
+  #klStatusViewer .kv-foot{ position:absolute; left:0; right:0; bottom:0; padding:0 18px 26px; z-index:3; text-align:center; }
+  #klStatusViewer .kv-cap{ font-size:17px; line-height:1.4; margin-bottom:14px; text-shadow:0 1px 6px #000; white-space:pre-wrap; word-break:break-word; }
+  #klStatusViewer .kv-cta{ background:#FFD700; color:#111; border:none; border-radius:999px; padding:0 26px; min-height:48px; font-weight:800; font-size:15px; cursor:pointer; }
+  #klStatusViewer .kv-views{ margin-top:10px; font-size:12px; opacity:.75; }
+
+  #klStatusComposer{ position:fixed; inset:0; z-index:3600; background:rgba(0,0,0,.7); display:none; align-items:flex-end; justify-content:center; font-family:var(--font-body,'Inter',sans-serif); }
+  #klStatusComposer.open{ display:flex; }
+  #klStatusComposer .kc-card{ width:min(100%,520px); max-height:92vh; overflow-y:auto; background:var(--surface-1,#141a14); color:var(--white,#fff); border-radius:20px 20px 0 0; padding:18px 18px 26px; border:1px solid var(--border-strong,#2a352a); }
+  #klStatusComposer h3{ margin:0 0 4px; font-size:18px; }
+  #klStatusComposer .kc-sub{ font-size:12.5px; color:var(--gray); margin-bottom:12px; }
+  #klStatusComposer label{ display:block; font-size:12.5px; font-weight:700; margin:12px 0 5px; }
+  #klStatusComposer textarea, #klStatusComposer input[type=number]{ width:100%; box-sizing:border-box; background:var(--surface-2,#0d120d); border:1px solid var(--border-strong,#2a352a); border-radius:10px; color:var(--white,#fff); padding:10px; font:inherit; font-size:14px; }
+  #klStatusComposer textarea{ min-height:70px; resize:vertical; }
+  #klStatusComposer .kc-pick{ width:100%; border:2px dashed var(--gold,#FFD700); background:none; color:var(--gold,#FFD700); border-radius:12px; min-height:56px; font-weight:700; font-size:14px; cursor:pointer; }
+  #klStatusComposer .kc-prev{ margin-top:10px; border-radius:12px; overflow:hidden; background:#000; display:none; }
+  #klStatusComposer .kc-prev img, #klStatusComposer .kc-prev video{ width:100%; max-height:260px; object-fit:contain; display:block; }
+  #klStatusComposer .kc-msg{ min-height:18px; margin-top:10px; font-size:13px; color:#ffb4b4; }
+  #klStatusComposer .kc-msg.ok{ color:#9be7b5; }
+  #klStatusComposer .kc-bar{ height:6px; border-radius:6px; background:#2a352a; margin-top:10px; overflow:hidden; display:none; }
+  #klStatusComposer .kc-bar i{ display:block; height:100%; width:0; background:var(--gold,#FFD700); }
+  #klStatusComposer .kc-row{ display:flex; gap:10px; margin-top:14px; }
+  #klStatusComposer .kc-btn{ flex:1; min-height:48px; border-radius:12px; border:1px solid var(--border-strong,#2a352a); background:none; color:var(--white,#fff); font-weight:700; font-size:14px; cursor:pointer; }
+  #klStatusComposer .kc-btn.gold{ background:#FFD700; color:#111; border-color:#FFD700; }
+  #klStatusComposer .kc-btn:disabled{ opacity:.55; cursor:default; }
+</style>
+
+<script id="kl-status-script">
+(function(){
+  var API = (window.API_BASE || 'https://embu-marketplace-backend.onrender.com/api').replace(/\/$/, '');
+  var posts = [], seenKey = 'klStatusSeen', IMG_MS = 5000, MAX_VIDEO_S = 30, MAX_MB = 40;
+  var $ = function(id){ return document.getElementById(id); };
+
+  function lang(){ try{ return localStorage.getItem('KC_language') === 'sw' ? 'sw' : 'en'; }catch(e){ return 'en'; } }
+  var S = {
+    en:{ title:'Today\'s offers', sub:'Disappear in 24 hours', add:'Add', offer:'Offer', now:'now', ago:' ago', shop:'Shop now', views:' views', del:'Delete this status?',
+         newT:'New status', newSub:'Shows for 24 hours on the shop home page.', pick:'Choose photo or video', cap:'Caption (optional)', capPh:'e.g. Christmas deal, 20% off today!', prod:'Link a product (optional)', prodPh:'Product number, e.g. 7',
+         prodHint:'Adds a "Shop now" button that opens that product.', post:'Post', cancel:'Cancel', posting:'Posting…', done:'Posted! It will stay up for 24 hours.',
+         long:'That video is longer than 30 seconds. Please choose a shorter one.', big:'That file is too large (maximum 40 MB).', type:'Please choose a photo or a video.', fail:'Could not post. Check your connection and that you are logged in as admin.', nofile:'Please choose a photo or video first.', deleted:'Status removed.' },
+    sw:{ title:'Ofa za leo', sub:'Zinatoweka baada ya saa 24', add:'Ongeza', offer:'Ofa', now:'sasa', ago:' iliyopita', shop:'Nunua sasa', views:' waliotazama', del:'Futa status hii?',
+         newT:'Status mpya', newSub:'Itaonekana kwa saa 24 kwenye ukurasa wa duka.', pick:'Chagua picha au video', cap:'Maelezo (hiari)', capPh:'mf. Ofa ya Krismasi, punguzo la 20% leo!', prod:'Unganisha bidhaa (hiari)', prodPh:'Namba ya bidhaa, mf. 7',
+         prodHint:'Inaongeza kitufe cha "Nunua sasa" kinachofungua bidhaa hiyo.', post:'Tuma', cancel:'Ghairi', posting:'Inatuma…', done:'Imetumwa! Itaonekana kwa saa 24.',
+         long:'Video hiyo ni ndefu kuliko sekunde 30. Chagua fupi zaidi.', big:'Faili ni kubwa mno (kiwango cha juu 40 MB).', type:'Tafadhali chagua picha au video.', fail:'Imeshindwa kutuma. Angalia mtandao na kwamba umeingia kama admin.', nofile:'Tafadhali chagua picha au video kwanza.', deleted:'Status imeondolewa.' }
+  };
+  function t(){ return S[lang()]; }
+  function toast(m, type){ try{ if (typeof window.showToast === 'function') return window.showToast(m, type || 'success'); }catch(e){} }
+  function isAdmin(){ try{ return !!localStorage.getItem('adminToken'); }catch(e){ return false; } }
+
+  /* ── seen posts ── */
+  function seen(){ try{ return JSON.parse(localStorage.getItem(seenKey) || '[]'); }catch(e){ return []; } }
+  function markSeen(id){ try{ var s = seen(); if (s.indexOf(id) < 0){ s.push(id); localStorage.setItem(seenKey, JSON.stringify(s.slice(-300))); } }catch(e){} }
+
+  /* ── pictures: Cloudinary can make small square previews ── */
+  function thumb(p){
+    var u = p.media_url || '';
+    if (u.indexOf('/video/upload/') > -1) return u.replace('/video/upload/', '/video/upload/so_0,w_160,h_160,c_fill,f_jpg/').replace(/\.[a-z0-9]+(\?.*)?$/i, '.jpg');
+    if (u.indexOf('/image/upload/') > -1) return u.replace('/image/upload/', '/image/upload/w_160,h_160,c_fill,f_auto,q_auto/');
+    return u;
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+  function ago(min){ min = Math.max(0, +min || 0); if (min < 1) return t().now; if (min < 60) return min + 'm'; return Math.floor(min / 60) + 'h'; }
+
+  /* ── the row on the shop home page ── */
+  function mount(){
+    var host = $('shopCollections'); if (!host) return false;
+    var row = $('klStatusRow');
+    if (!row){ row = document.createElement('div'); row.id = 'klStatusRow'; host.insertBefore(row, host.firstChild); }
+    return row;
+  }
+  function renderRow(){
+    var row = mount(); if (!row) return;
+    var admin = isAdmin();
+    if (!posts.length && !admin){ row.style.display = 'none'; row.innerHTML = ''; return; }
+    row.style.display = '';
+    var s = seen(), h = '<div class="kst-title"><span>🎁 ' + esc(t().title) + '</span><small>' + esc(t().sub) + '</small></div><div class="kst-scroll">';
+    if (admin) h += '<button class="kst-item add" data-add="1" aria-label="' + esc(t().add) + '"><div class="kst-ring">+</div><div class="kst-label">' + esc(t().add) + '</div></button>';
+    posts.forEach(function(p, i){
+      var label = (p.caption || '').trim() || t().offer;
+      h += '<button class="kst-item' + (s.indexOf(p.id) > -1 ? ' seen' : '') + '" data-i="' + i + '" aria-label="' + esc(label) + '"><div class="kst-ring"><div class="kst-thumb">' +
+           '<img alt="" loading="lazy" src="' + esc(thumb(p)) + '" onerror="this.style.display=\'none\'">' +
+           (p.media_type === 'video' ? '<span class="kst-play">▶</span>' : '') + '</div></div><div class="kst-label">' + esc(label) + '</div></button>';
+    });
+    row.innerHTML = h + '</div>';
+    row.onclick = function(e){
+      var b = e.target.closest ? e.target.closest('.kst-item') : null; if (!b) return;
+      if (b.getAttribute('data-add')) return openComposer();
+      openViewer(+b.getAttribute('data-i'));
+    };
+  }
+
+  function load(){
+    fetch(API + '/status').then(function(r){ return r.json(); }).then(function(j){
+      posts = (j && j.data && j.data.statuses) || []; renderRow();
+    }).catch(function(){ /* offline or server asleep: the row simply stays hidden */ });
+  }
+
+  /* ── full-screen viewer ── */
+  var V = document.createElement('div'); V.id = 'klStatusViewer'; V.setAttribute('role','dialog'); V.setAttribute('aria-modal','true'); V.setAttribute('aria-label','Status');
+  V.innerHTML = '<div class="kv-stage" id="kvStage"></div><div class="kv-shade-t"></div><div class="kv-shade-b"></div>' +
+    '<div class="kv-bars" id="kvBars"></div>' +
+    '<div class="kv-head"><img class="kv-av" id="kvAv" alt=""><div class="kv-who">KenLynk<span id="kvAgo"></span></div>' +
+    '<button class="kv-icon" id="kvMute" aria-label="Sound" style="display:none">🔇</button><button class="kv-icon" id="kvDel" aria-label="Delete" style="display:none">🗑</button><button class="kv-icon" id="kvClose" aria-label="Close">×</button></div>' +
+    '<div class="kv-tap l" id="kvPrev"></div><div class="kv-tap r" id="kvNext"></div>' +
+    '<div class="kv-foot"><div class="kv-cap" id="kvCap"></div><button class="kv-cta" id="kvCta" style="display:none"></button><div class="kv-views" id="kvViews"></div></div>';
+  document.body.appendChild(V);
+
+  var cur = 0, raf = 0, startedAt = 0, dur = IMG_MS, paused = false, pausedAt = 0, vid = null, viewed = {};
+  function stopTimer(){ cancelAnimationFrame(raf); raf = 0; }
+  function fillBars(i){
+    var bars = V.querySelectorAll('.kv-bar i');
+    for (var k = 0; k < bars.length; k++) bars[k].style.width = k < i ? '100%' : '0';
+  }
+  function show(i){
+    stopTimer(); cur = i;
+    if (i < 0) i = cur = 0;
+    if (i >= posts.length) return closeViewer();
+    var p = posts[i];
+    markSeen(p.id);
+    var bars = ''; for (var k = 0; k < posts.length; k++) bars += '<div class="kv-bar"><i></i></div>';
+    $('kvBars').innerHTML = bars; fillBars(i);
+    var logo = document.querySelector('.app-logo-img'); $('kvAv').src = logo ? logo.getAttribute('src') : 'icons/icon-192.png';
+    $('kvAgo').textContent = ago(p.minutes_ago);
+    $('kvCap').textContent = p.caption || '';
+    var cta = $('kvCta'); if (p.product_id){ cta.style.display = ''; cta.textContent = t().shop + ' →'; cta.onclick = function(){ var id = p.product_id; closeViewer(); openProduct(id); }; } else cta.style.display = 'none';
+    $('kvViews').textContent = isAdmin() ? (p.view_count || 0) + t().views : '';
+    $('kvDel').style.display = isAdmin() ? '' : 'none';
+    $('kvMute').style.display = p.media_type === 'video' ? '' : 'none';
+
+    var stage = $('kvStage'); stage.innerHTML = ''; vid = null; paused = false;
+    if (!viewed[p.id]){ viewed[p.id] = 1; try{ fetch(API + '/status/' + p.id + '/view', { method:'POST' }).catch(function(){}); }catch(e){} }
+    if (p.media_type === 'video'){
+      vid = document.createElement('video'); vid.src = p.media_url; vid.playsInline = true; vid.muted = true; vid.autoplay = true; vid.setAttribute('playsinline','');
+      $('kvMute').textContent = '🔇';
+      stage.appendChild(vid);
+      vid.addEventListener('ended', function(){ if (cur === i) next(); });
+      vid.addEventListener('error', function(){ if (cur === i) setTimeout(next, 600); });
+      vid.play().catch(function(){});
+      (function tick(){
+        raf = requestAnimationFrame(tick);
+        var bar = V.querySelectorAll('.kv-bar i')[i];
+        if (bar && vid && vid.duration) bar.style.width = Math.min(100, (vid.currentTime / vid.duration) * 100) + '%';
+      })();
+    } else {
+      var img = document.createElement('img'); img.alt = ''; img.src = p.media_url; stage.appendChild(img);
+      dur = IMG_MS; startedAt = performance.now();
+      (function tick(now){
+        raf = requestAnimationFrame(tick);
+        if (paused) return;
+        var el = (now || performance.now()) - startedAt, bar = V.querySelectorAll('.kv-bar i')[i];
+        if (bar) bar.style.width = Math.min(100, (el / dur) * 100) + '%';
+        if (el >= dur){ stopTimer(); next(); }
+      })();
+    }
+    // load the next picture early so it appears instantly
+    var n = posts[i + 1]; if (n && n.media_type === 'image'){ var pre = new Image(); pre.src = n.media_url; }
+  }
+  function next(){ show(cur + 1); }
+  function prev(){ show(Math.max(0, cur - 1)); }
+  function openViewer(i){ V.classList.add('open'); document.body.style.overflow = 'hidden'; renderRow(); show(i); }
+  function closeViewer(){ stopTimer(); if (vid){ try{ vid.pause(); }catch(e){} vid = null; } $('kvStage').innerHTML = ''; V.classList.remove('open'); document.body.style.overflow = ''; renderRow(); }
+  function openProduct(id){
+    try{ if (typeof window.openKenLynkProduct === 'function') return window.openKenLynkProduct(id); }catch(e){}
+    try{ if (typeof window.showProductDetail === 'function') window.showProductDetail(Number(id)); }catch(e){}
+  }
+
+  $('kvClose').onclick = closeViewer;
+  $('kvNext').onclick = next; $('kvPrev').onclick = prev;
+  $('kvMute').onclick = function(){ if (vid){ vid.muted = !vid.muted; this.textContent = vid.muted ? '🔇' : '🔊'; } };
+  $('kvDel').onclick = function(){
+    var p = posts[cur]; if (!p || !confirm(t().del)) return;
+    fetch(API + '/status/admin/' + p.id, { method:'DELETE', headers:{ Authorization:'Bearer ' + localStorage.getItem('adminToken') } })
+      .then(function(r){ return r.json(); }).then(function(j){
+        if (j && j.success){ posts.splice(cur, 1); toast(t().deleted); if (!posts.length) closeViewer(); else show(Math.min(cur, posts.length - 1)); renderRow(); }
+        else toast((j && j.message) || t().fail, 'error');
+      }).catch(function(){ toast(t().fail, 'error'); });
+  };
+  // hold to pause (images)
+  function hold(on){ if (!V.classList.contains('open')) return; if (on){ paused = true; pausedAt = performance.now(); if (vid) vid.pause(); } else { if (paused){ startedAt += performance.now() - pausedAt; } paused = false; if (vid) vid.play().catch(function(){}); } }
+  ['kvPrev','kvNext'].forEach(function(id){
+    var el = $(id), tmr = 0, held = false;
+    el.addEventListener('pointerdown', function(){ held = false; tmr = setTimeout(function(){ held = true; hold(true); }, 220); });
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ el.addEventListener(ev, function(){ clearTimeout(tmr); if (held){ hold(false); } }); });
+    el.addEventListener('click', function(e){ if (held){ e.stopImmediatePropagation(); held = false; } }, true);
+  });
+  // swipe down to close
+  var sy = null; V.addEventListener('touchstart', function(e){ sy = e.touches[0].clientY; }, { passive:true });
+  V.addEventListener('touchend', function(e){ if (sy !== null && e.changedTouches[0].clientY - sy > 110) closeViewer(); sy = null; }, { passive:true });
+  document.addEventListener('keydown', function(e){
+    if (!V.classList.contains('open')) return;
+    if (e.key === 'Escape') closeViewer(); else if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev();
+  });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && V.classList.contains('open')) hold(true); else if (!document.hidden) hold(false); });
+
+  /* ── admin: post a status ── */
+  var C = document.createElement('div'); C.id = 'klStatusComposer'; C.setAttribute('role','dialog'); C.setAttribute('aria-modal','true');
+  C.innerHTML = '<div class="kc-card"><h3 id="kcT"></h3><div class="kc-sub" id="kcSub"></div>' +
+    '<button class="kc-pick" id="kcPick" type="button"></button><input type="file" id="kcFile" accept="image/*,video/*" hidden>' +
+    '<div class="kc-prev" id="kcPrev"></div>' +
+    '<label for="kcCap" id="kcCapL"></label><textarea id="kcCap" maxlength="300"></textarea>' +
+    '<label for="kcProd" id="kcProdL"></label><input type="number" id="kcProd" min="1" inputmode="numeric"><div class="kc-sub" id="kcHint" style="margin:5px 0 0"></div>' +
+    '<div class="kc-bar" id="kcBar"><i></i></div><div class="kc-msg" id="kcMsg"></div>' +
+    '<div class="kc-row"><button class="kc-btn" id="kcCancel" type="button"></button><button class="kc-btn gold" id="kcPost" type="button"></button></div></div>';
+  document.body.appendChild(C);
+  var chosen = null, busy = false;
+  function cmsg(text, ok){ var m = $('kcMsg'); m.textContent = text || ''; m.className = 'kc-msg' + (ok ? ' ok' : ''); }
+  function openComposer(){
+    $('kcT').textContent = t().newT; $('kcSub').textContent = t().newSub; $('kcPick').textContent = '📷 ' + t().pick;
+    $('kcCapL').textContent = t().cap; $('kcCap').placeholder = t().capPh; $('kcProdL').textContent = t().prod; $('kcProd').placeholder = t().prodPh; $('kcHint').textContent = t().prodHint;
+    $('kcCancel').textContent = t().cancel; $('kcPost').textContent = t().post;
+    chosen = null; $('kcFile').value = ''; $('kcCap').value = ''; $('kcProd').value = ''; $('kcPrev').style.display = 'none'; $('kcPrev').innerHTML = ''; $('kcBar').style.display = 'none'; cmsg('');
+    $('kcPost').disabled = false; busy = false; C.classList.add('open'); document.body.style.overflow = 'hidden';
+  }
+  function closeComposer(){ if (busy) return; C.classList.remove('open'); document.body.style.overflow = ''; }
+  $('kcCancel').onclick = closeComposer;
+  C.addEventListener('click', function(e){ if (e.target === C) closeComposer(); });
+  $('kcPick').onclick = function(){ $('kcFile').click(); };
+
+  function squash(file){            // shrink big photos so they upload fast on mobile data
+    return new Promise(function(ok){
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function(){
+        var sc = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(function(b){ ok(b && b.size < file.size ? new File([b], 'status.jpg', { type:'image/jpeg' }) : file); }, 'image/jpeg', 0.85);
+      };
+      im.onerror = function(){ URL.revokeObjectURL(url); ok(file); };
+      im.src = url;
+    });
+  }
+  $('kcFile').onchange = function(){
+    var f = this.files && this.files[0]; chosen = null; cmsg('');
+    var pv = $('kcPrev'); pv.innerHTML = ''; pv.style.display = 'none';
+    if (!f) return;
+    var isV = f.type.indexOf('video/') === 0, isI = f.type.indexOf('image/') === 0;
+    if (!isV && !isI){ cmsg(t().type); return; }
+    if (f.size > MAX_MB * 1024 * 1024){ cmsg(t().big); return; }
+    var url = URL.createObjectURL(f);
+    if (isV){
+      var v = document.createElement('video'); v.src = url; v.controls = true; v.muted = true; v.playsInline = true;
+      v.onloadedmetadata = function(){ if (v.duration > MAX_VIDEO_S + 0.5){ cmsg(t().long); pv.style.display = 'none'; chosen = null; } else { chosen = f; } };
+      pv.appendChild(v); pv.style.display = 'block';
+    } else {
+      var im = document.createElement('img'); im.src = url; im.alt = ''; pv.appendChild(im); pv.style.display = 'block';
+      squash(f).then(function(b){ chosen = b; });
+    }
+  };
+  $('kcPost').onclick = function(){
+    if (busy) return;
+    if (!chosen){ cmsg(t().nofile); return; }
+    var fd = new FormData(); fd.append('media', chosen, chosen.name || 'status');
+    fd.append('caption', $('kcCap').value.trim());
+    if ($('kcProd').value.trim()) fd.append('product_id', $('kcProd').value.trim());
+    busy = true; $('kcPost').disabled = true; $('kcPost').textContent = t().posting; cmsg(''); $('kcBar').style.display = 'block'; $('kcBar').firstChild.style.width = '0';
+    var x = new XMLHttpRequest(); x.open('POST', API + '/status/admin'); x.setRequestHeader('Authorization', 'Bearer ' + localStorage.getItem('adminToken'));
+    x.upload.onprogress = function(e){ if (e.lengthComputable) $('kcBar').firstChild.style.width = Math.round(e.loaded / e.total * 100) + '%'; };
+    x.onload = function(){
+      var j = {}; try{ j = JSON.parse(x.responseText); }catch(e){}
+      busy = false; $('kcPost').disabled = false; $('kcPost').textContent = t().post;
+      if (x.status >= 200 && x.status < 300 && j.success){
+        cmsg(t().done, true); toast(t().done); load();
+        setTimeout(function(){ C.classList.remove('open'); document.body.style.overflow = ''; }, 900);
+      } else cmsg(j.message || t().fail);
+    };
+    x.onerror = function(){ busy = false; $('kcPost').disabled = false; $('kcPost').textContent = t().post; cmsg(t().fail); };
+    x.send(fd);
+  };
+
+  /* ── start ── */
+  function init(){ load(); setInterval(function(){ if (!document.hidden) load(); }, 5 * 60 * 1000); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  // when the admin logs in or out, or the language changes, redraw the row
+  window.addEventListener('storage', renderRow);
+  ['langEn','langSw'].forEach(function(id){ var b = $(id); if (b) b.addEventListener('click', function(){ setTimeout(renderRow, 80); }); });
+  var lastAdmin = isAdmin();                                  // admin logged in/out without reloading the page
+  setInterval(function(){ var a = isAdmin(); if (a !== lastAdmin){ lastAdmin = a; renderRow(); } }, 2500);
+  window.klStatusRefresh = function(){ renderRow(); load(); };
+})();
+</script>
+<!-- ═══════════════ END STATUS ═══════════════ -->
 </body>
 
 </html>
