@@ -1,0 +1,31 @@
+KENLYNK STATUS - 24-hour offers
+
+PART 1: BACKEND (your server folder, then push to GitHub for Render)
+1. Copy the three new files from "backend-new-files" into your backend folder, keeping the folders:
+      models/status.js
+      controllers/statusController.js
+      routes/statusRoutes.js
+2. Open server.js and make TWO small additions:
+
+   (a) Near the other "require" lines at the top (for example after the line with wholesaleQuoteRoutes), add:
+         const statusRoutes = require('./routes/statusRoutes');
+
+   (b) Near the other "app.use('/api/..." lines (for example after the wholesale-quotes line), add:
+         app.use('/api/status', statusRoutes);
+
+   (c) Inside the startup block, right after the line   await pool.testConnection();   add:
+         await require('./models/status').ensureTable();
+
+3. git add .  /  git commit -m "Add status feature"  /  git push   (Render redeploys by itself)
+   The "statuses" table is created automatically the first time the server starts.
+
+PART 2: WEBSITE (kenlynk-frontend folder)
+1. Replace index.html with the one in "website-folder".
+2. git add .  /  git commit -m "Add status row"  /  git push   (Netlify deploys by itself)
+
+HOW TO POST (admin only)
+1. Log in as admin on kenlynk.com (the same login you already use).
+2. Go to the Shop home page. A gold "+ Add" circle appears at the start of "Today's offers".
+3. Tap it, choose a photo or video (videos up to 30 seconds), add a caption, optionally a product number
+   (adds a "Shop now" button), and tap Post.
+4. Open any status as admin to see its view count or delete it (the bin icon).
