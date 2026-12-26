@@ -26140,6 +26140,66 @@ window._filterKanyagaProducts = function() {
 })();
 </script>
 <!-- ═══════════════ END STATUS ═══════════════ -->
+<!-- ═══════════════ WHATSAPP BUTTONS (kl-wa) ═══════════════ -->
+<style id="kl-wa-style">
+  .kl-wa-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;width:100%}
+  .kl-wa-btn{flex:1 1 180px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 14px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;border:1px solid #25D366;line-height:1.2;text-align:center}
+  .kl-wa-chat{background:#25D366;color:#fff}
+  .kl-wa-share{background:transparent;color:#25D366}
+</style>
+<script id="kl-wa-script">
+(function(){
+  var BIZ = '254713721775'; // KenLynk business WhatsApp
+  function cur(){
+    try {
+      var box = document.getElementById('productDetailContent');
+      var m = box && box.textContent.match(/Product ID:\s*#(\d+)/);
+      if (!m) return null;
+      var id = Number(m[1]);
+      return PRODUCTS.find(function(x){ return x.id === id; }) || null;
+    } catch(e){ return null; }
+  }
+  function link(p){ return 'https://kenlynk.com/?product=' + encodeURIComponent(p.id); }
+  function price(p){
+    try { if (typeof isKanyagaActive==='function' && isKanyagaActive(p) && p.kanyagaPrice) return p.kanyagaPrice; } catch(e){}
+    return p.price;
+  }
+  function priceTxt(p){ var v = price(p); return (v!=null && !isNaN(v)) ? 'KES ' + Number(v).toLocaleString() : ''; }
+  function chatUrl(p){
+    var t = 'Hello KenLynk, I am interested in this product:\n' + p.name + (priceTxt(p) ? '\nPrice: ' + priceTxt(p) : '') + '\n' + link(p) + '\nIs it available?';
+    return 'https://wa.me/' + BIZ + '?text=' + encodeURIComponent(t);
+  }
+  function shareUrl(p){
+    var t = 'Check this out on KenLynk: ' + p.name + (priceTxt(p) ? ' - ' + priceTxt(p) : '') + '\n' + link(p);
+    return 'https://wa.me/?text=' + encodeURIComponent(t);
+  }
+  function inject(){
+    var box = document.getElementById('productDetailContent');
+    if (!box) return;
+    var actions = box.querySelector('.product-detail-actions');
+    var p = cur();
+    if (!actions || !p || box.querySelector('.kl-wa-row')) return;
+    var row = document.createElement('div');
+    row.className = 'kl-wa-row';
+    var a = document.createElement('a');
+    a.className = 'kl-wa-btn kl-wa-chat'; a.target = '_blank'; a.rel = 'noopener';
+    a.href = chatUrl(p); a.textContent = '💬 Chat with seller on WhatsApp';
+    var b = document.createElement('a');
+    b.className = 'kl-wa-btn kl-wa-share'; b.target = '_blank'; b.rel = 'noopener';
+    b.href = shareUrl(p); b.textContent = '📤 Share on WhatsApp';
+    row.appendChild(a); row.appendChild(b);
+    actions.parentNode.insertBefore(row, actions.nextSibling);
+  }
+  function start(){
+    var box = document.getElementById('productDetailContent');
+    if (!box) { setTimeout(start, 800); return; }
+    new MutationObserver(function(){ inject(); }).observe(box, {childList:true});
+    inject();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<!-- ═══════════════ END WHATSAPP BUTTONS ═══════════════ -->
 </body>
 
 </html>
