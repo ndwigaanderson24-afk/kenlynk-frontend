@@ -2125,9 +2125,6 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=3212754262255949&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
-<meta name="google-site-verification" content="dVRe6KavoyCIcoFkcOdp2ISPpbHjVQqbTKrXFwF-7zw" />
-
-
 </head>
 
 <body>
@@ -7552,7 +7549,11 @@ function toWhatsappNumber(phone) {
 
   function _todayDateStr() { return new Date().toISOString().slice(0, 10); }
 
+  // A shared product link (kenlynk.com/?product=ID) must land on that product, so no pop-ups on top of it.
+  const KL_DEEPLINK = /[?&]product=\d/.test(location.search);
+
   function showDailyThemePoster() {
+    if (KL_DEEPLINK) return;
     try {
       if (localStorage.getItem('kenlynk_daily_theme_seen') === _todayDateStr()) return;
     } catch (e) { /* localStorage unavailable - just show it, no harm in that */ }
@@ -7597,6 +7598,7 @@ function toWhatsappNumber(phone) {
     if (overlay) overlay.style.display = 'none';
   };
   function showHowKenLynkWorksOnce() {
+    if (KL_DEEPLINK) return;
     try {
       if (localStorage.getItem('kenlynk_trust_intro_seen')) return;
     } catch (e) { /* localStorage unavailable - just proceed, no harm in showing it */ }
