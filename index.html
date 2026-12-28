@@ -26205,6 +26205,89 @@ window._filterKanyagaProducts = function() {
 })();
 </script>
 <!-- ═══════════════ END WHATSAPP BUTTONS ═══════════════ -->
+<!-- ═══════════════ PASTE A PRODUCT LINK (kl-paste) - self-contained, removable ═══════════════ -->
+<style id="kl-paste-style">
+  #klPasteBtn{ background:none; border:none; cursor:pointer; font-size:18px; color:var(--gray); padding:4px 2px; min-width:32px; min-height:32px; }
+  #klPaste{ display:none; position:fixed; inset:0; z-index:3500; background:rgba(0,0,0,.75); align-items:center; justify-content:center; padding:16px; }
+  #klPaste.open{ display:flex; }
+  #klPaste .kp-box{ width:100%; max-width:420px; background:#12171c; color:#eceff4; border:1px solid #2a323b; border-radius:16px; padding:18px; box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  #klPaste .kp-h{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  #klPaste .kp-h b{ font-size:17px; }
+  #klPaste .kp-x{ background:none; border:none; color:#9aa3b2; font-size:26px; cursor:pointer; line-height:1; }
+  #klPaste p{ font-size:13.5px; color:#9aa3b2; margin:0 0 12px; line-height:1.5; }
+  #klPaste input{ width:100%; box-sizing:border-box; background:#0b0f13; color:#fff; border:1px solid #3a444f; border-radius:10px; padding:12px; font-size:15px; }
+  #klPaste .kp-row{ display:flex; gap:8px; margin-top:10px; }
+  #klPaste .kp-btn{ flex:1; border:none; border-radius:10px; padding:12px; font-weight:700; font-size:14.5px; cursor:pointer; }
+  #klPaste .kp-go{ background:#FFD700; color:#111; }
+  #klPaste .kp-alt{ background:#232b33; color:#eceff4; border:1px solid #3a444f; }
+  #klPaste .kp-msg{ min-height:18px; margin-top:10px; font-size:13px; color:#ff8a80; }
+</style>
+<div id="klPaste" role="dialog" aria-modal="true" aria-label="Open a product link">
+  <div class="kp-box">
+    <div class="kp-h"><b>🔗 Open a product link</b><button class="kp-x" id="kpClose" aria-label="Close">×</button></div>
+    <p>Got a KenLynk product link from WhatsApp or a friend? Paste it here and we will open that product.</p>
+    <input id="kpInput" type="text" inputmode="url" autocomplete="off" placeholder="Paste the link or message here">
+    <div class="kp-row">
+      <button class="kp-btn kp-alt" id="kpPaste" type="button">📋 Paste</button>
+      <button class="kp-btn kp-go" id="kpGo" type="button">Open product</button>
+    </div>
+    <div class="kp-msg" id="kpMsg"></div>
+  </div>
+</div>
+<script id="kl-paste-script">
+(function(){
+  var root = document.getElementById('klPaste'), input = document.getElementById('kpInput'), msg = document.getElementById('kpMsg');
+  if (!root) return;
+  function say(t){ msg.textContent = t || ''; }
+  function open_(){ say(''); input.value = ''; root.classList.add('open'); setTimeout(function(){ try{ input.focus(); }catch(e){} }, 60); }
+  function close_(){ root.classList.remove('open'); }
+  // Accepts a full link, a link inside a WhatsApp message, or just the product number
+  function productId(text){
+    text = String(text || '').trim();
+    var m = text.match(/[?&]product=(\d+)/i);
+    if (m) return m[1];
+    if (/^\d{1,9}$/.test(text)) return text;
+    return null;
+  }
+  function go(){
+    var id = productId(input.value);
+    if (!id){ say('That does not look like a KenLynk product link. Copy the whole link and try again.'); return; }
+    say('Opening...');
+    var tries = 0;
+    (function wait(){
+      var list = window.PRODUCTS || [];
+      var found = list.some(function(p){ return String(p.id) === String(id); });
+      if (found && typeof window.openKenLynkProduct === 'function'){ close_(); window.openKenLynkProduct(id); return; }
+      if (++tries > 40){ say('We could not find that product. It may have been removed, or your connection is slow. Try again.'); return; }
+      setTimeout(wait, 500);
+    })();
+  }
+  document.getElementById('kpGo').onclick = go;
+  document.getElementById('kpClose').onclick = close_;
+  root.addEventListener('click', function(e){ if (e.target === root) close_(); });
+  input.addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
+  document.getElementById('kpPaste').onclick = function(){
+    if (navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){ input.value = t || ''; if (productId(t)) go(); else say('Nothing to paste yet. Copy the product link first.'); })
+        .catch(function(){ say('Press and hold in the box, then choose Paste.'); try{ input.focus(); }catch(e){} });
+    } else { say('Press and hold in the box, then choose Paste.'); try{ input.focus(); }catch(e){} }
+  };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close_(); });
+
+  // the button sits next to the camera (scan) button in the search bar
+  function addButton(){
+    if (document.getElementById('klPasteBtn')) return true;
+    var scan = document.getElementById('klScanBtn'); if (!scan) return false;
+    var b = document.createElement('button'); b.id = 'klPasteBtn'; b.type = 'button'; b.textContent = '🔗';
+    b.title = 'Open a product link'; b.setAttribute('aria-label', 'Open a product link'); b.onclick = open_;
+    scan.parentNode.insertBefore(b, scan);
+    return true;
+  }
+  var n = 0; (function t(){ if (addButton() || ++n > 40) return; setTimeout(t, 500); })();
+  window.openKenLynkPasteLink = open_;
+})();
+</script>
+<!-- ═══════════════ END PASTE A PRODUCT LINK ═══════════════ -->
 </body>
 
 </html>
