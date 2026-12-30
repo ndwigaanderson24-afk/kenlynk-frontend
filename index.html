@@ -26392,6 +26392,9 @@ window._filterKanyagaProducts = function() {
   #klSeasonBanner .ks-count b{ display:block; font-family:var(--font-mono,monospace); font-size:22px; line-height:1.1; }
   #klSeasonBanner .ks-count span{ font-size:10.5px; letter-spacing:1px; text-transform:uppercase; }
   #klSeasonBanner .ks-close{ position:absolute; top:6px; right:8px; background:none; border:0; color:#fff; opacity:.75; font-size:18px; cursor:pointer; }
+  #klSeasonBanner .ks-links{ flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+  #klSeasonBanner .ks-links a{ color:#fff; text-decoration:none; font-size:11.5px; padding:5px 10px; border-radius:999px; background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.3); }
+  #klSeasonBanner .ks-links a:hover{ background:rgba(0,0,0,.45); }
   @keyframes ksBounce{ 0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-6px) rotate(5deg)} }
   body.kl-season header.topbar{ border-bottom:2px solid transparent; border-image:linear-gradient(90deg,var(--s-a),var(--s-b),var(--s-a)) 1; }
   body.kl-season nav.pages button.active{ background:linear-gradient(135deg,var(--s-a),var(--s-deep)); box-shadow:0 0 14px var(--s-glow); }
@@ -26453,8 +26456,8 @@ window._filterKanyagaProducts = function() {
      sw:['Pasaka Njema kutoka KenLynk!','Ofa mpya za wikendi ndefu, uwasilishaji salama kwa OTP.'] },
    { id:'newyear', rng:function(y){ return [dn(y-1,12,28), dn(y,1,3), dn(y,1,1)]; }, rng2:function(y){ return [dn(y,12,28), dn(y+1,1,3), dn(y+1,1,1)]; },
      a:'#f5b800', b:'#7c4dff', deep:'#1b1464', fall:['🎆','🎇','✨','🎉','🥂'], emoji:'🎆', cd:['days to New Year','siku hadi Mwaka Mpya'],
-     en:['Happy New Year from KenLynk! 🎉','Thank you for shopping with us. New year, new deals, free delivery.'],
-     sw:['Heri ya Mwaka Mpya kutoka KenLynk! 🎉','Asante kwa kununua nasi. Mwaka mpya, ofa mpya, uwasilishaji bure.'] },
+     en:['Welcome to KenLynk, and Happy New Year! 🎉','Thank you for being part of our story. New year, new deals, free delivery in Embu. Come back every day.'],
+     sw:['Karibu KenLynk, na Heri ya Mwaka Mpya! 🎉','Asante kwa kuwa nasi. Mwaka mpya, ofa mpya, uwasilishaji bure Embu. Karibu tena kila siku.'] },
    { id:'valentines', rng:function(y){ return [dn(y,2,7), dn(y,2,14), dn(y,2,14)]; }, a:'#e91e63', b:'#ff6f91', deep:'#880e4f', fall:['❤️','💕','🌹','💖'], emoji:'💝', cd:["days to Valentine's",'siku hadi Valentine'],
      en:["Happy Valentine's from KenLynk!",'Gifts for the one you love, delivered to their door.'],
      sw:['Valentine Njema kutoka KenLynk!','Zawadi kwa umpendaye, tunaipeleka mlangoni kwake.'] },
@@ -26517,6 +26520,18 @@ window._filterKanyagaProducts = function() {
     var s = c.firstChild; function tick(){ s.textContent = clockText(); } tick(); setInterval(tick, 1000);
   }
 
+  /* ---------- live New Year countdown (to midnight, Nairobi time) ---------- */
+  function nyState(){
+    var now = Date.now(), t = nowParts();
+    var yr = (t.m === 12) ? t.y + 1 : t.y;                 // the new year we are counting to
+    var target = Date.UTC(yr, 0, 1) - 3 * 3600 * 1000;      // 00:00 on 1 Jan, EAT (UTC+3)
+    var left = target - now;
+    if (left <= 0) return { text:'🎉 ' + yr, label: sw() ? 'Heri ya Mwaka Mpya!' : 'Happy New Year!' };
+    var d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 36e5), m = Math.floor(left % 36e5 / 6e4), s = Math.floor(left % 6e4 / 1e3);
+    function z(n){ return (n < 10 ? '0' : '') + n; }
+    return { text:(d ? d + 'd ' : '') + z(h) + ':' + z(m) + ':' + z(s), label: sw() ? 'hadi ' + yr : 'until ' + yr };
+  }
+
   /* ---------- theme ---------- */
   function apply(p){
     var e = p.e, b = document.body;
@@ -26538,9 +26553,25 @@ window._filterKanyagaProducts = function() {
       } else if (e.id==='ramadan' && p.h){
         count = '<div class="ks-count"><b>'+p.h.d+'</b><span>'+(sw()?'Siku ya Ramadhani':'Day of Ramadan')+'</span></div>';
       }
+      if (e.id === 'newyear') {
+        var ny0 = nyState();
+        count = '<div class="ks-count"><b id="klNyCount">' + ny0.text + '</b><span>' + ny0.label + '</span></div>';
+      }
+      var links = '<div class="ks-links">' +
+        '<a href="https://www.instagram.com/kenlynk.ke/" target="_blank" rel="noopener">📸 @kenlynk.ke</a>' +
+        '<a href="https://www.facebook.com/search/top?q=Kenlynk%20Delivery" target="_blank" rel="noopener">👍 Kenlynk Delivery</a>' +
+        '<a href="https://wa.me/254793072299" target="_blank" rel="noopener">💬 +254 793 072299</a>' +
+        '<a href="https://wa.me/254112396258" target="_blank" rel="noopener">💬 +254 112 396258</a>' +
+        '<a href="https://wa.me/254713721775" target="_blank" rel="noopener">💬 +254 713 721775</a></div>';
       var bn = document.createElement('div'); bn.id = 'klSeasonBanner';
-      bn.innerHTML = '<button class="ks-close" aria-label="Close">×</button><div class="ks-emoji">'+e.emoji+'</div><div class="ks-text"><h2>'+tx[0]+'</h2><p>'+tx[1]+'</p></div>'+count;
+      bn.innerHTML = '<button class="ks-close" aria-label="Close">×</button><div class="ks-emoji">'+e.emoji+'</div><div class="ks-text"><h2>'+tx[0]+'</h2><p>'+tx[1]+'</p></div>'+count+links;
       if (strip && strip.parentNode === shop) shop.insertBefore(bn, strip); else shop.insertBefore(bn, shop.firstChild);
+      if (e.id === 'newyear') {
+        var nyTimer = setInterval(function(){
+          var el = document.getElementById('klNyCount'); if (!el) { clearInterval(nyTimer); return; }
+          var st = nyState(); el.textContent = st.text; if (el.nextSibling) el.nextSibling.textContent = st.label;
+        }, 1000);
+      }
       bn.querySelector('.ks-close').onclick = function(){ bn.remove(); try{ sessionStorage.setItem(key,'1'); }catch(x){} };
     }
     if (!document.getElementById('klFall')){
