@@ -26288,6 +26288,90 @@ window._filterKanyagaProducts = function() {
 })();
 </script>
 <!-- ═══════════════ END PASTE A PRODUCT LINK ═══════════════ -->
+<!-- kl-ig-start: Latest from Instagram -->
+<script>
+(function(){
+  var API = (window.API_BASE || 'https://embu-marketplace-backend.onrender.com').replace(/\/$/,'');
+  var EP = API + (/\/api$/.test(API) ? '' : '/api') + '/instagram-posts';
+  var box, list, posts = [], loaded = false, embedLoaded = false;
+  function isAdmin(){ try { return !!localStorage.getItem('adminToken'); } catch(e){ return false; } }
+  function tok(){ try { return localStorage.getItem('adminToken'); } catch(e){ return null; } }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  function build(){
+    var shop = document.getElementById('page-shop');
+    if (!shop || document.getElementById('klIg')) return;
+    box = document.createElement('div');
+    box.id = 'klIg';
+    box.style.cssText = 'display:none;margin:6px 0 18px;';
+    box.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+        '<div style="font-weight:800;font-size:15px;">📸 Latest from Instagram</div>' +
+        '<div id="klIgTools"></div></div>' +
+      '<div id="klIgList" style="display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory;"></div>' +
+      '<div style="font-size:11.5px;opacity:.7;margin-top:2px;">Tap a post to see it, then order on KenLynk. Prices are on the website.</div>';
+    var strip = document.getElementById('trustStrip');
+    if (strip && strip.parentNode === shop) strip.insertAdjacentElement('afterend', box);
+    else shop.insertBefore(box, shop.firstChild);
+    list = document.getElementById('klIgList');
+  }
+
+  function render(){
+    if (!box) return;
+    var admin = isAdmin();
+    var tools = document.getElementById('klIgTools');
+    tools.innerHTML = admin ? '<button id="klIgAdd" style="border:0;background:#1a7f37;color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12px;">➕ Add post</button>' : '';
+    if (admin) document.getElementById('klIgAdd').onclick = addPost;
+    if (!posts.length && !admin) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    list.innerHTML = posts.length ? '' : '<div style="font-size:13px;opacity:.7;">No posts yet. Tap “Add post” and paste an Instagram post link.</div>';
+    posts.forEach(function(p){
+      var c = document.createElement('div');
+      c.style.cssText = 'flex:0 0 min(330px,86vw);scroll-snap-align:start;position:relative;';
+      c.innerHTML = (admin ? '<button data-id="'+p.id+'" style="position:absolute;top:6px;right:6px;z-index:3;border:0;background:#c62828;color:#fff;border-radius:50%;width:26px;height:26px;font-weight:800;">✕</button>' : '') +
+        '<blockquote class="instagram-media" data-instgrm-permalink="'+esc(p.url)+'" data-instgrm-version="14" style="background:#fff;border:1px solid #ddd;border-radius:10px;margin:0;min-width:280px;width:100%;"><a href="'+esc(p.url)+'" target="_blank" rel="noopener">View this post on Instagram</a></blockquote>';
+      list.appendChild(c);
+    });
+    if (admin) list.querySelectorAll('button[data-id]').forEach(function(b){ b.onclick = function(){ delPost(b.getAttribute('data-id')); }; });
+    loadEmbed();
+  }
+
+  function loadEmbed(){
+    if (!posts.length) return;
+    if (window.instgrm && window.instgrm.Embeds) { window.instgrm.Embeds.process(); return; }
+    if (embedLoaded) return;
+    embedLoaded = true;
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://www.instagram.com/embed.js';
+    document.body.appendChild(s);
+  }
+
+  function addPost(){
+    var u = prompt('Paste the Instagram post link (e.g. https://www.instagram.com/p/XXXX/)');
+    if (!u) return;
+    fetch(EP, { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok()}, body: JSON.stringify({url:u}) })
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(x){ if (!x.ok) return alert(x.j.message || 'Could not add'); load(); })
+      .catch(function(){ alert('No connection. Try again.'); });
+  }
+  function delPost(id){
+    if (!confirm('Remove this post from the website?')) return;
+    fetch(EP + '/' + id, { method:'DELETE', headers:{'Authorization':'Bearer '+tok()} }).then(load);
+  }
+  function load(){
+    fetch(EP).then(function(r){ return r.ok ? r.json() : {posts:[]}; })
+      .then(function(j){ posts = j.posts || []; loaded = true; render(); })
+      .catch(function(){ render(); });
+  }
+
+  function start(){ build(); load(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.addEventListener('storage', render);
+  window.klIgRefresh = render; // call after admin login if needed
+})();
+</script>
+<!-- kl-ig-end -->
+
 </body>
 
 </html>
