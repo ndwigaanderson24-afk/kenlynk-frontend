@@ -3805,7 +3805,7 @@ src="https://www.facebook.com/tr?id=3212754262255949&ev=PageView&noscript=1"
 
           <div class="field"><label>Product Name *</label><input type="text" id="adminName" placeholder="Product name"></div>
 
-          <div class="field">
+          <div class="field" id="klAdminPriceField">
             <label>Seller Price (KES) *</label>
             <input type="number" id="adminPrice" placeholder="850" oninput="window._updateAdminPricePreview()">
             <div id="adminPricePreview" style="font-size:12px; color:var(--gray); margin-top:4px;"></div>
@@ -3816,6 +3816,17 @@ src="https://www.facebook.com/tr?id=3212754262255949&ev=PageView&noscript=1"
           </div>
 
         </div>
+        <div id="klAdminPriceNote" style="display:none; margin:-4px 0 12px; padding:10px 12px; border-radius:10px; background:rgba(43,214,123,.10); border:1px solid rgba(43,214,123,.35); font-size:12.5px;">💡 This product has options, so there is <b>no single price</b>. Set the <b>Seller Price</b> and <b>Stock</b> for each size or colour in the box below. The lowest of them becomes the product's main price automatically.</div>
+        <div class="field" style="background:var(--surface-2); border-radius:10px; padding:14px; border:2px solid var(--green,#2bd67b); margin-bottom:12px;" id="klAdminOptsBox">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; color:var(--white); font-weight:600; margin-bottom:8px;">
+            <input type="checkbox" id="adminHasPhotoOptions" onchange="window._togglePhotoOptionsWrap && window._togglePhotoOptionsWrap('admin')"> 🎯 Does this product come in different sizes, colours or other options?
+          </label>
+          <div style="font-size:11.5px; color:var(--gray); margin:-2px 0 8px 26px;">No: just type the price above. Yes: tick this and set the price for each size or colour below.</div>
+          <div id="adminPhotoOptionsWrap" style="display:none;">
+            <div id="adminVarEditorRoot"></div>
+          </div>
+        </div>
+
 
         <div style="background:rgba(255,215,0,0.08); border:1px solid rgba(255,215,0,0.35); border-radius:10px; padding:14px; margin-bottom:12px;">
           <div style="font-weight:700; font-size:13px; color:var(--white); margin-bottom:4px;">⚙️ Custom Commission & Delivery (optional, admin only)</div>
@@ -3834,7 +3845,7 @@ src="https://www.facebook.com/tr?id=3212754262255949&ev=PageView&noscript=1"
 
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
 
-          <div class="field"><label>Original Price * <span style="color:#e74c3c;font-size:11px;">(must be filled)</span></label><input type="number" id="adminOriginalPrice" placeholder="1000" required min="1" style="border-color:var(--border-strong);" oninput="window._updateAdminPricePreview()"></div>
+          <div class="field" id="klAdminOrigField"><label>Original Price * <span style="color:#e74c3c;font-size:11px;">(must be filled)</span></label><input type="number" id="adminOriginalPrice" placeholder="1000" required min="1" style="border-color:var(--border-strong);" oninput="window._updateAdminPricePreview()"></div>
 
           <div class="field"><label>Category *</label>
             <div id="adminCategoryPicker" style="display:flex; flex-direction:column; gap:8px;">
@@ -3871,7 +3882,7 @@ src="https://www.facebook.com/tr?id=3212754262255949&ev=PageView&noscript=1"
             <input type="datetime-local" id="adminKanyagaEndAt">
           </div>
           <div class="field"><label>Weight (kg)</label><input type="number" id="adminWeight" min="0" step="0.1" value="1" oninput="window._updateAdminPricePreview()"></div>
-          <div class="field"><label>Stock Quantity *</label><input type="number" id="adminStock" min="0" placeholder="0"></div>
+          <div class="field" id="klAdminStockField"><label>Stock Quantity *</label><input type="number" id="adminStock" min="0" placeholder="0"></div>
           <div class="field"><label>Low Stock Alert (optional)</label><input type="number" id="adminLowStock" min="0" placeholder="5"></div>
           <div class="field"><label>New Arrival</label><select id="adminNewArrival"><option value="false">No</option><option value="true">Yes 🆕</option></select></div>
           <div class="field"><label>Best Rated</label><select id="adminBestRated"><option value="false">No</option><option value="true">Yes ⭐</option></select></div>
@@ -3893,14 +3904,7 @@ src="https://www.facebook.com/tr?id=3212754262255949&ev=PageView&noscript=1"
           </div>
         </div>
 
-        <div class="field" style="background:var(--surface-2); border-radius:10px; padding:14px;">
-          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; color:var(--white); font-weight:600; margin-bottom:8px;">
-            <input type="checkbox" id="adminHasPhotoOptions" onchange="window._togglePhotoOptionsWrap && window._togglePhotoOptionsWrap('admin')"> 🎯 This product has multiple options (colour, size, storage, etc.)
-          </label>
-          <div id="adminPhotoOptionsWrap" style="display:none;">
-            <div id="adminVarEditorRoot"></div>
-          </div>
-        </div>
+        
 
         <div class="field"><label>Description *</label><textarea id="adminDesc" placeholder="Product description" style="min-height:60px;"></textarea></div>
 
@@ -22867,7 +22871,7 @@ window._varRender = function(which) {
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(90px, 1fr)); gap:8px;">
         <div>
-          <label style="font-size:10px; color:var(--gray); display:block;">Selling Price (KES) (optional)</label>
+          <label style="font-size:10px; color:var(--gray); display:block;">Seller Price (KES) *</label>
           <input type="number" min="0" value="${row.price}" placeholder="leave blank to use the product's own price" style="width:100%; background:var(--surface-3); border:1px solid var(--border-strong); color:var(--white); border-radius:6px; padding:6px 8px; font-size:12px;" oninput="window._varUpdateRowField('${which}', ${i}, 'price', this.value)">
           <div style="font-size:9.5px; color:var(--gray); margin-top:3px; line-height:1.3;">Only fill this in if THIS colour/size should cost differently. Whatever you type here gets commission and delivery added on top, same as the product's own price above - it is not the final price the customer pays.</div>
         </div>
@@ -26573,6 +26577,50 @@ window._filterKanyagaProducts = function() {
 </script>
 <!-- kl-season-end -->
 
+
+<!-- kl-admin-opts-start: simpler Add Product when a product has options -->
+<script>
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function on(){ var c=$('adminHasPhotoOptions'); return !!(c && c.checked); }
+  function sync(){
+    var o = on();
+    ['klAdminPriceField','klAdminOrigField','klAdminStockField'].forEach(function(id){ var e=$(id); if(e) e.style.display = o ? 'none' : ''; });
+    var n=$('klAdminPriceNote'); if(n) n.style.display = o ? 'block' : 'none';
+  }
+  // When options are on, the product's own price, original price and stock come from the option rows.
+  function fill(){
+    var st = window._varEditor && window._varEditor.admin; if(!st) return true;
+    var rows = st.rows || [];
+    if(!rows.length){ if(window.showToast) showToast('Add at least one option row (for example each size) and set its price.','error'); return false; }
+    var prices = rows.map(function(r){ return Number(r.price); }).filter(function(x){ return x>0; });
+    if(!prices.length){ if(window.showToast) showToast('Type the Seller Price on each option row.','error'); return false; }
+    var low = Math.min.apply(null, prices);
+    var origs = rows.map(function(r){ var p=Number(r.price)||0, o=Number(r.originalPrice)||0; return o>=p && o>0 ? o : p; }).filter(function(x){ return x>0; });
+    var stock = rows.reduce(function(a,r){ return a + (Number(r.stock)||0); }, 0);
+    $('adminPrice').value = low;
+    $('adminOriginalPrice').value = Math.max(low, Math.min.apply(null, origs));
+    $('adminStock').value = stock;
+    return true;
+  }
+  function boot(){
+    var chk=$('adminHasPhotoOptions'), btn=$('adminSubmitBtn');
+    if(!chk || !btn){ return setTimeout(boot, 600); }
+    chk.addEventListener('change', sync);
+    ['_togglePhotoOptionsWrap','_varReset'].forEach(function(n){
+      var f=window[n]; if(typeof f!=='function' || f._klw) return;
+      window[n]=function(){ var r=f.apply(this,arguments); try{ sync(); }catch(e){} return r; }; window[n]._klw=true;
+    });
+    btn.addEventListener('click', function(ev){
+      if(on() && !fill()){ ev.stopImmediatePropagation(); ev.preventDefault(); }
+    }, true);
+    setInterval(sync, 1000);   // covers edit mode, which ticks the box in code
+    sync();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+<!-- kl-admin-opts-end -->
 </body>
 
 </html>
