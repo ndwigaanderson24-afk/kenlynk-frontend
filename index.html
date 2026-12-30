@@ -26356,10 +26356,10 @@ window._filterKanyagaProducts = function() {
   }
   function delPost(id){
     if (!confirm('Remove this post from the website?')) return;
-    fetch(EP + '/' + id, { method:'DELETE', headers:{'Authorization':'Bearer '+tok()} }).then(load);
+    fetch(EP + '/' + id, { method:'DELETE', headers:{'Authorization':'Bearer '+tok()} }).then(function(r){ if(!r.ok) alert('Could not delete. Try again.'); posts = posts.filter(function(p){ return String(p.id)!==String(id); }); render(); load(); });
   }
   function load(){
-    fetch(EP).then(function(r){ return r.ok ? r.json() : {posts:[]}; })
+    fetch(EP + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : {posts:[]}; })
       .then(function(j){ posts = j.posts || []; loaded = true; render(); })
       .catch(function(){ render(); });
   }
