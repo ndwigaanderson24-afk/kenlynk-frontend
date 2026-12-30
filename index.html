@@ -25326,7 +25326,7 @@ window._filterKanyagaProducts = function() {
   try{
     var q = new URLSearchParams(location.search).get('xmas');
     var now = new Date(), m = now.getMonth(), d = now.getDate();
-    var inSeason = (m === 11) || (m === 0 && d <= 6);       // Dec 1 – Jan 6
+    var inSeason = (m === 11 && d <= 27 && !(d >= 9 && d <= 12));   // Dec 1–27 (Jamhuri 9–12 & New Year have own themes)
     if (q === '0' || (!inSeason && q !== '1')) return;
   }catch(e){}
 
@@ -26371,6 +26371,207 @@ window._filterKanyagaProducts = function() {
 })();
 </script>
 <!-- kl-ig-end -->
+
+<!-- kl-season-start: automatic event themes + live date & time -->
+<style id="kl-season-style">
+  #klClock{ display:flex; justify-content:flex-end; margin:0 0 8px; }
+  #klClock span{ font-family:var(--font-mono,monospace); font-size:11.5px; padding:4px 10px; border-radius:999px;
+    background:var(--surface-2,rgba(255,255,255,.06)); border:1px solid var(--border-strong,rgba(255,255,255,.15)); opacity:.9; }
+  #klSeasonBanner{ position:relative; overflow:hidden; margin:0 0 16px; padding:16px 20px; border-radius:16px; color:#fff;
+    background:linear-gradient(120deg,var(--s-deep),var(--s-a) 55%,var(--s-b) 100%); border:1px solid rgba(255,255,255,.28);
+    box-shadow:0 10px 30px var(--s-glow); display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  #klSeasonBanner .ks-emoji{ font-size:40px; line-height:1; animation:ksBounce 2.4s ease-in-out infinite; }
+  #klSeasonBanner .ks-text{ flex:1; min-width:200px; }
+  #klSeasonBanner h2{ font-family:var(--font-display,inherit); font-size:clamp(18px,3.2vw,25px); font-weight:800; margin:0; }
+  #klSeasonBanner p{ font-size:13px; opacity:.93; margin:3px 0 0; }
+  #klSeasonBanner .ks-count{ text-align:center; background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.35); border-radius:12px; padding:8px 14px; }
+  #klSeasonBanner .ks-count b{ display:block; font-family:var(--font-mono,monospace); font-size:22px; line-height:1.1; }
+  #klSeasonBanner .ks-count span{ font-size:10.5px; letter-spacing:1px; text-transform:uppercase; }
+  #klSeasonBanner .ks-close{ position:absolute; top:6px; right:8px; background:none; border:0; color:#fff; opacity:.75; font-size:18px; cursor:pointer; }
+  @keyframes ksBounce{ 0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-6px) rotate(5deg)} }
+  body.kl-season header.topbar{ border-bottom:2px solid transparent; border-image:linear-gradient(90deg,var(--s-a),var(--s-b),var(--s-a)) 1; }
+  body.kl-season nav.pages button.active{ background:linear-gradient(135deg,var(--s-a),var(--s-deep)); box-shadow:0 0 14px var(--s-glow); }
+  body.kl-season .pcard:hover{ border-color:var(--s-a); box-shadow:0 8px 26px var(--s-glow); }
+  #klFall{ position:fixed; inset:0; pointer-events:none; z-index:999; overflow:hidden; }
+  #klFall span{ position:absolute; top:-10%; animation:ksFall linear infinite; will-change:transform; opacity:.9; }
+  @keyframes ksFall{ to{ transform:translate3d(var(--dx,0),115vh,0) rotate(360deg); } }
+  #klSeasonToggle{ position:fixed; left:16px; bottom:248px; z-index:1001; width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,255,255,.25);
+    background:rgba(16,22,15,.85); font-size:18px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.4); }
+  @media (max-width:640px){ #klSeasonToggle{ bottom:270px; left:12px; width:34px; height:36px; font-size:16px; } #klSeasonBanner{ padding:14px; } }
+  body.kl-season-off #klFall, body.kl-season-off #klSeasonBanner{ display:none !important; }
+  @media (prefers-reduced-motion:reduce){ #klFall{ display:none; } #klSeasonBanner .ks-emoji{ animation:none; } }
+</style>
+<script id="kl-season-script">
+(function(){
+  var TZ = 'Africa/Nairobi';
+  var qs = new URLSearchParams(location.search);
+  function sw(){ try{ return localStorage.getItem('KC_language') === 'sw'; }catch(e){ return false; } }
+
+  /* ---------- date helpers (always Nairobi time) ---------- */
+  function nowParts(){
+    var base = new Date();
+    var fake = qs.get('date');                       // preview: ?date=2027-02-10
+    if (fake && /^\d{4}-\d{2}-\d{2}$/.test(fake)) base = new Date(fake + 'T12:00:00+03:00');
+    var f = new Intl.DateTimeFormat('en-GB', { timeZone:TZ, year:'numeric', month:'numeric', day:'numeric', weekday:'short' }).formatToParts(base);
+    var o = {}; f.forEach(function(p){ o[p.type] = p.value; });
+    return { y:+o.year, m:+o.month, d:+o.day, base:base };
+  }
+  function dn(y,m,d){ return Math.round(Date.UTC(y,m-1,d) / 864e5); }
+  function hijri(y,m,d){
+    try{
+      var f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone:'UTC', day:'numeric', month:'numeric' })
+        .formatToParts(new Date(Date.UTC(y,m-1,d,12)));
+      var o = {}; f.forEach(function(p){ o[p.type] = +p.value; });
+      return (o.month && o.day) ? { m:o.month, d:o.day } : null;
+    }catch(e){ return null; }
+  }
+  function easter(y){
+    var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+        h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+        mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;
+    return dn(y,mo,da);
+  }
+  function nthWeekday(y,m,wd,n){      // n-th weekday (0=Sun) of month
+    var first = new Date(Date.UTC(y,m-1,1)).getUTCDay();
+    return dn(y,m,1 + ((wd - first + 7) % 7) + (n-1)*7);
+  }
+
+  /* ---------- events, highest priority first ---------- */
+  var EV = [
+   { id:'eidfitr', hij:function(h){ return h.m===10 && h.d<=3; }, a:'#c9a227', b:'#0e6b4f', deep:'#063d2c', fall:['🌙','✨','🕌','🎁','⭐'], emoji:'🌙',
+     en:['Eid Mubarak from KenLynk!','Wishing our Muslim family and customers a blessed Eid. Shop festive deals with free delivery.'],
+     sw:['Eid Mubarak kutoka KenLynk!','Tunawatakia wateja wetu Waislamu Eid yenye baraka. Nunua ofa za sikukuu, uwasilishaji bure.'] },
+   { id:'eidadha', hij:function(h){ return h.m===12 && h.d>=8 && h.d<=13; }, a:'#c9a227', b:'#0e6b4f', deep:'#063d2c', fall:['🌙','✨','🕌','🐑','⭐'], emoji:'🕌',
+     en:['Eid al-Adha Mubarak!','Blessed Eid from KenLynk. Gifts for family, free delivery in Embu.'],
+     sw:['Eid al-Adha Mubarak!','Eid yenye baraka kutoka KenLynk. Zawadi kwa familia, uwasilishaji bure Embu.'] },
+   { id:'easter', rng:function(y){ var e=easter(y); return [e-7,e+1,e]; }, a:'#43a047', b:'#fbc02d', deep:'#1b5e20', fall:['🐣','🌷','🥚','🌼'], emoji:'🐣', cd:['days to Easter','siku hadi Pasaka'],
+     en:['Happy Easter from KenLynk!','Fresh deals for the long weekend, delivered safely with OTP.'],
+     sw:['Pasaka Njema kutoka KenLynk!','Ofa mpya za wikendi ndefu, uwasilishaji salama kwa OTP.'] },
+   { id:'newyear', rng:function(y){ return [dn(y-1,12,28), dn(y,1,3), dn(y,1,1)]; }, rng2:function(y){ return [dn(y,12,28), dn(y+1,1,3), dn(y+1,1,1)]; },
+     a:'#f5b800', b:'#7c4dff', deep:'#1b1464', fall:['🎆','🎇','✨','🎉','🥂'], emoji:'🎆', cd:['days to New Year','siku hadi Mwaka Mpya'],
+     en:['Happy New Year from KenLynk! 🎉','Thank you for shopping with us. New year, new deals, free delivery.'],
+     sw:['Heri ya Mwaka Mpya kutoka KenLynk! 🎉','Asante kwa kununua nasi. Mwaka mpya, ofa mpya, uwasilishaji bure.'] },
+   { id:'valentines', rng:function(y){ return [dn(y,2,7), dn(y,2,14), dn(y,2,14)]; }, a:'#e91e63', b:'#ff6f91', deep:'#880e4f', fall:['❤️','💕','🌹','💖'], emoji:'💝', cd:["days to Valentine's",'siku hadi Valentine'],
+     en:["Happy Valentine's from KenLynk!",'Gifts for the one you love, delivered to their door.'],
+     sw:['Valentine Njema kutoka KenLynk!','Zawadi kwa umpendaye, tunaipeleka mlangoni kwake.'] },
+   { id:'womens', rng:function(y){ return [dn(y,3,6), dn(y,3,8), dn(y,3,8)]; }, a:'#9c27b0', b:'#ff4fa3', deep:'#4a148c', fall:['🌸','💜','🌷'], emoji:'💐', cd:["days to Women's Day",'siku hadi Siku ya Wanawake'],
+     en:["Happy International Women's Day!",'Celebrating the women who run our homes, shops and communities.'],
+     sw:['Siku ya Wanawake Njema!','Tunawaenzi wanawake wanaoendesha nyumba, biashara na jamii zetu.'] },
+   { id:'labour', rng:function(y){ return [dn(y,4,29), dn(y,5,1), dn(y,5,1)]; }, a:'#e53935', b:'#ffb300', deep:'#7f0000', fall:['🛠️','👷','⭐'], emoji:'🛠️', cd:['days to Labour Day','siku hadi Siku ya Wafanyakazi'],
+     en:['Happy Labour Day!','Salute to every hardworking Kenyan. Treat yourself today.'],
+     sw:['Siku ya Wafanyakazi Njema!','Heshima kwa kila Mkenya anayefanya kazi kwa bidii.'] },
+   { id:'mothers', rng:function(y){ var s=nthWeekday(y,5,0,2); return [s-6,s,s]; }, a:'#ec407a', b:'#ffab91', deep:'#880e4f', fall:['💐','🌸','❤️'], emoji:'💐', cd:["days to Mother's Day",'siku hadi Siku ya Akina Mama'],
+     en:["Happy Mother's Day!",'Gifts mum will love, delivered free.'], sw:['Siku ya Akina Mama Njema!','Zawadi atakazopenda mama, uwasilishaji bure.'] },
+   { id:'madaraka', rng:function(y){ return [dn(y,5,27), dn(y,6,1), dn(y,6,1)]; }, a:'#bb0000', b:'#006600', deep:'#111', fall:['🦁','⭐','🎉','🌿'], emoji:'🦁', cd:['days to Madaraka Day','siku hadi Siku ya Madaraka'],
+     en:['Happy Madaraka Day, Kenya!','Proudly Kenyan. Support local sellers this holiday.'], sw:['Siku ya Madaraka Njema, Kenya!','Fahari ya Kenya. Saidia wauzaji wa hapa nchini.'] },
+   { id:'mashujaa', rng:function(y){ return [dn(y,10,16), dn(y,10,20), dn(y,10,20)]; }, a:'#bb0000', b:'#006600', deep:'#111', fall:['🦁','⭐','🌿'], emoji:'🦁', cd:['days to Mashujaa Day','siku hadi Siku ya Mashujaa'],
+     en:['Happy Mashujaa Day!','Honouring our heroes. Shop Kenyan, support Kenyan.'], sw:['Siku ya Mashujaa Njema!','Tunawaenzi mashujaa wetu. Nunua bidhaa za Kenya.'] },
+   { id:'jamhuri', rng:function(y){ return [dn(y,12,9), dn(y,12,12), dn(y,12,12)]; }, a:'#bb0000', b:'#006600', deep:'#111', fall:['🦁','⭐','🎉','🌿'], emoji:'🦁', cd:['days to Jamhuri Day','siku hadi Siku ya Jamhuri'],
+     en:['Happy Jamhuri Day, Kenya!','Celebrating our republic with festive deals.'], sw:['Siku ya Jamhuri Njema, Kenya!','Tunasherehekea jamhuri yetu kwa ofa za sikukuu.'] },
+   { id:'blackfriday', rng:function(y){ var t=nthWeekday(y,11,4,4)+1; return [t-5,t+2,t]; }, a:'#ffc107', b:'#e53935', deep:'#000', fall:['🏷️','🛍️','💥','⭐'], emoji:'🏷️', cd:['days to Black Friday','siku hadi Black Friday'],
+     en:['Black Friday at KenLynk!','Big discounts on TVs, kitchen, bedding and more.'], sw:['Black Friday KenLynk!','Punguzo kubwa la TV, jikoni, matandiko na zaidi.'] },
+   { id:'ramadan', hij:function(h){ return h.m===9; }, a:'#c9a227', b:'#0e6b4f', deep:'#063d2c', fall:['🌙','⭐','✨','🕌'], emoji:'🌙',
+     en:['Ramadan Kareem from KenLynk','Wishing you a blessed month. Order for iftar and suhoor with free delivery.'],
+     sw:['Ramadhani Kareem kutoka KenLynk','Tunakutakia mwezi wenye baraka. Agiza kwa iftar na suhoor, uwasilishaji bure.'] }
+  ];
+
+  function pick(){
+    var forced = qs.get('season');
+    if (forced === '0') return null;
+    var t = nowParts(), today = dn(t.y,t.m,t.d), h = hijri(t.y,t.m,t.d);
+    // Christmas has its own theme (1-27 Dec except Jamhuri days).
+    for (var i = 0; i < EV.length; i++){
+      var e = EV[i], hit = false, target = null;
+      if (forced && forced === e.id) return { e:e, target:null, left:null };
+      if (e.hij){ if (h && e.hij(h)) hit = true; }
+      else {
+        [e.rng, e.rng2].forEach(function(fn){
+          if (!fn || hit) return;
+          [t.y-1, t.y, t.y+1].forEach(function(yy){
+            if (hit) return;
+            var r = fn(yy); if (today >= r[0] && today <= r[1]){ hit = true; target = r[2]; }
+          });
+        });
+      }
+      if (hit) return { e:e, target:target, left: target==null ? null : target - today, h:h };
+    }
+    return null;
+  }
+
+  /* ---------- date & time chip (all year) ---------- */
+  function clockText(){
+    var loc = sw() ? 'sw-KE' : 'en-GB';
+    var b = nowParts().base;
+    var d = new Intl.DateTimeFormat(loc, { timeZone:TZ, weekday:'short', day:'numeric', month:'short', year:'numeric' }).format(b);
+    var tm = new Intl.DateTimeFormat('en-GB', { timeZone:TZ, hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false }).format(new Date());
+    return '🕒 ' + d + ' · ' + tm;
+  }
+  function addClock(strip, shop){
+    if (document.getElementById('klClock')) return;
+    var c = document.createElement('div'); c.id = 'klClock'; c.innerHTML = '<span></span>';
+    if (strip && strip.parentNode === shop) shop.insertBefore(c, strip); else shop.insertBefore(c, shop.firstChild);
+    var s = c.firstChild; function tick(){ s.textContent = clockText(); } tick(); setInterval(tick, 1000);
+  }
+
+  /* ---------- theme ---------- */
+  function apply(p){
+    var e = p.e, b = document.body;
+    b.classList.add('kl-season');
+    var st = b.style;
+    st.setProperty('--s-a', e.a); st.setProperty('--s-b', e.b); st.setProperty('--s-deep', e.deep); st.setProperty('--s-glow', e.a + '55');
+    var off = false; try{ off = localStorage.getItem('klSeasonOff') === '1'; }catch(x){}
+    if (off) b.classList.add('kl-season-off');
+
+    var shop = document.getElementById('page-shop'), strip = document.getElementById('trustStrip');
+    var key = 'klSeasonClosed_' + e.id + '_' + nowParts().y, closed = false;
+    try{ closed = sessionStorage.getItem(key) === '1'; }catch(x){}
+    if (shop && !document.getElementById('klSeasonBanner') && !closed){
+      var L = sw() ? 'sw' : 'en', tx = e[L];
+      var count = '';
+      if (p.left != null && e.cd){
+        count = p.left > 0 ? '<div class="ks-count"><b>'+p.left+'</b><span>'+(p.left===1 && !sw() ? e.cd[0].replace('days','day') : e.cd[sw()?1:0])+'</span></div>'
+                           : '<div class="ks-count"><b>'+(sw()?'Leo':'Today')+'</b><span>🎉</span></div>';
+      } else if (e.id==='ramadan' && p.h){
+        count = '<div class="ks-count"><b>'+p.h.d+'</b><span>'+(sw()?'Siku ya Ramadhani':'Day of Ramadan')+'</span></div>';
+      }
+      var bn = document.createElement('div'); bn.id = 'klSeasonBanner';
+      bn.innerHTML = '<button class="ks-close" aria-label="Close">×</button><div class="ks-emoji">'+e.emoji+'</div><div class="ks-text"><h2>'+tx[0]+'</h2><p>'+tx[1]+'</p></div>'+count;
+      if (strip && strip.parentNode === shop) shop.insertBefore(bn, strip); else shop.insertBefore(bn, shop.firstChild);
+      bn.querySelector('.ks-close').onclick = function(){ bn.remove(); try{ sessionStorage.setItem(key,'1'); }catch(x){} };
+    }
+    if (!document.getElementById('klFall')){
+      var f = document.createElement('div'); f.id = 'klFall';
+      for (var i = 0; i < 16; i++){
+        var s = document.createElement('span');
+        s.textContent = e.fall[i % e.fall.length];
+        s.style.left = (Math.random()*96) + '%';
+        s.style.fontSize = (14 + Math.random()*12) + 'px';
+        s.style.animationDuration = (10 + Math.random()*9) + 's';
+        s.style.animationDelay = (-Math.random()*18) + 's';
+        s.style.setProperty('--dx', ((Math.random()*80)-40) + 'px');
+        f.appendChild(s);
+      }
+      document.body.appendChild(f);
+    }
+    if (!document.getElementById('klSeasonToggle')){
+      var t = document.createElement('button'); t.id = 'klSeasonToggle'; t.title = 'Decorations on/off'; t.textContent = e.emoji;
+      t.onclick = function(){ var o = b.classList.toggle('kl-season-off'); try{ localStorage.setItem('klSeasonOff', o?'1':'0'); }catch(x){} };
+      document.body.appendChild(t);
+    }
+  }
+
+  function start(){
+    var shop = document.getElementById('page-shop'), strip = document.getElementById('trustStrip');
+    if (shop) addClock(strip, shop);
+    var xmasOn = document.body.classList.contains('xmas');
+    var p = pick();
+    if (p && !xmasOn) apply(p);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(start, 50); });
+  else setTimeout(start, 50);
+})();
+</script>
+<!-- kl-season-end -->
 
 </body>
 
